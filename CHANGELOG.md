@@ -1,3 +1,32 @@
+## v1.3.0 (formal release)
+
+- Formalize the user-validated v1.3.0-dev.2 Crossfeed feature without changing DSP processing from dev.2.
+- Add stereo headphone Crossfeed slider 0–100 (initial 0/OFF), using 700 Hz low-pass and 0.25 ms delayed center-preserving stereo difference.
+- Add 19th built-in **Adaptive Headphone Natural Imaging / 適応型ヘッドホン自然定位**, Crossfeed **50**, Width 0, Ambience 20, Reverb 0, Depth/Clarity 100/100, ATB ON.
+- Existing 18 built-in presets are unchanged and use Crossfeed OFF.
+- Update DSP preset write format to version 11 and user preset format to SRP6, while retaining older readers and V1 `.srpbackup` header.
+- Include Crossfeed in Preset Manager and A/B comparisons. Preserve existing ATB, Auto Headroom, Reverb/tail and Monitor behavior.
+- Keep older backups and foobar2000 profile before upgrading: new formats cannot be read by v1.2.1.
+
+## v1.3.0-dev.2 (development / test build)
+
+- Change only the 19th built-in **Adaptive Headphone Natural Imaging / 適応型ヘッドホン自然定位** Crossfeed starting strength from **35 to 50**, based on user headphone auditions: 50 was preferred to 35 on two songs and to 65 on one song.
+- Keep Depth 100, Clarity 100, Width 0, Ambience 20, Reverb 0, Master Strength 100, Output Gain 0 dB, Auto Headroom ON, Level-Matched Bypass ON, Sonic Refiner ON and ATB ON unchanged.
+- Keep the existing 18 built-in preset values and order unchanged.
+- No Crossfeed DSP algorithm/coefficients, ATB, Auto Headroom, Reverb, A/B, Monitor or preset serialization/compatibility behavior changes from dev.1.
+- Update development component identity, packaging name and active docs to dev.2.
+- A Windows build and regression test of dev.2 are still required.
+
+## v1.3.0-dev.1 (development / test build)
+
+- Add adjustable stereo headphone Crossfeed (0-100; default 0/OFF).
+- New built-in preset: Adaptive Headphone Natural Imaging (19 total).
+- Crossfeed processing between Width and Ambience, using center-preserving side-difference low-pass/delay.
+- Save new DSP preset version 11 and user preset SRP6 (appended Crossfeed field).
+- Keep reads for DSP versions 1-10, SRP1-SRP5 and existing V1 `.srpbackup` outer header.
+- Crossfeed integrated with A/B comparison and Preset Manager preview.
+- No intentional changes to existing 18 presets or existing Depth/Clarity/ATB/Auto Headroom/Reverb algorithms.
+
 # Changelog
 
 ## [1.2.1] - 2026-10-16

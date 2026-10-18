@@ -3354,6 +3354,91 @@ private:
     double low_side_state_ = 0.0;
 };
 
+// v1.3.0: headphone crossfeed. Only the stereo side (L-R) passes
+// through a 700 Hz first-order low-pass and a 0.25 ms delay. Applying the
+// opposite corrections preserves the mono/center signal exactly:
+//   L' = L - k * delayed_lowpassed(L-R)
+//   R' = R + k * delayed_lowpassed(L-R)
+// k(35) is approximately -15 dB for low frequencies, capped at 0.4.
+// No processing or allocations occur for Crossfeed=0.
+class headphone_crossfeed_processor {
+public:
+    void configure(double sample_rate, unsigned channels,
+                   float strength, float master_strength) {
+        enabled_ = channels == 2 && sample_rate > 0.0 &&
+            strength > 0.0f && master_strength > 0.0f;
+        delay_.clear();
+        index_ = 0;
+        lowpass_state_ = 0.0;
+        current_mix_ = 0.0;
+        target_mix_ = 0.0;
+        if (!enabled_) return;
+
+        constexpr double pi = 3.14159265358979323846;
+        constexpr double cutoff_hz = 700.0;
+        constexpr double delay_seconds = 0.00025;
+        constexpr double smooth_seconds = 0.030;
+        const double norm = std::clamp(
+            static_cast<double>(strength) / 100.0, 0.0, 1.0);
+        target_mix_ = 0.4 * std::pow(norm, 0.75) *
+            (static_cast<double>(master_strength) / 100.0);
+        lowpass_alpha_ = 1.0 - std::exp(
+            -2.0 * pi * cutoff_hz / sample_rate);
+        smooth_alpha_ = 1.0 - std::exp(
+            -1.0 / (smooth_seconds * sample_rate));
+        const std::size_t delay_frames = (std::max)(
+            static_cast<std::size_t>(1),
+            static_cast<std::size_t>(std::llround(
+                delay_seconds * sample_rate)));
+        delay_.assign(delay_frames, 0.0);
+    }
+
+    void reset() noexcept {
+        std::fill(delay_.begin(), delay_.end(), 0.0);
+        index_ = 0;
+        lowpass_state_ = 0.0;
+        current_mix_ = 0.0;
+    }
+
+    bool enabled() const noexcept { return enabled_; }
+
+    void process(audio_sample& left, audio_sample& right) noexcept {
+        if (!enabled_ || delay_.empty()) return;
+        const double l = static_cast<double>(left);
+        const double r = static_cast<double>(right);
+        if (!std::isfinite(l) || !std::isfinite(r)) {
+            reset();
+            return;
+        }
+        const double side_difference = l - r;
+        lowpass_state_ += lowpass_alpha_ *
+            (side_difference - lowpass_state_);
+        const double delayed_side = delay_[index_];
+        delay_[index_] = lowpass_state_;
+        index_ = (index_ + 1) % delay_.size();
+        current_mix_ += smooth_alpha_ * (target_mix_ - current_mix_);
+        const double adjustment = current_mix_ * delayed_side;
+        const double out_l = l - adjustment;
+        const double out_r = r + adjustment;
+        if (!std::isfinite(out_l) || !std::isfinite(out_r)) {
+            reset();
+            return;
+        }
+        left = static_cast<audio_sample>(out_l);
+        right = static_cast<audio_sample>(out_r);
+    }
+
+private:
+    bool enabled_ = false;
+    std::vector<double> delay_;
+    std::size_t index_ = 0;
+    double lowpass_alpha_ = 0.0;
+    double smooth_alpha_ = 0.0;
+    double lowpass_state_ = 0.0;
+    double current_mix_ = 0.0;
+    double target_mix_ = 0.0;
+};
+
 class ambience_processor {
 public:
     void configure(
@@ -4155,7 +4240,8 @@ public:
              settings_.clarity > 0.0f ||
              settings_.width > 0.0f ||
              settings_.ambience > 0.0f ||
-             settings_.reverb > 0.0f);
+             settings_.reverb > 0.0f ||
+             (settings_.crossfeed > 0.0f && settings_.crossfeed <= 100.0f));
 
         if (!enhancement_active &&
             std::abs(settings_.output_gain_db) <= 0.0001f &&
@@ -4276,6 +4362,14 @@ public:
                 width_processor_.process(left, right);
             }
 
+            // Crossfeed is stereo-only and sits after Width but before
+            // Ambience/Reverb. OFF bypasses it completely.
+            if (channels == 2 && crossfeed_processor_.enabled()) {
+                audio_sample& left = data[frame_offset];
+                audio_sample& right = data[frame_offset + 1];
+                crossfeed_processor_.process(left, right);
+            }
+
             if (settings_.master_strength > 0.0f &&
                 settings_.ambience > 0.0f) {
                 ambience_processor_.process_frame(
@@ -4365,6 +4459,8 @@ public:
 
     void on_endoftrack(abort_callback& abort) override {
         emit_reverb_tail(abort);
+        // Never carry crossfeed delay state into the next track.
+        crossfeed_processor_.reset();
         adaptive_tone_balance_processor_
             .reset_for_discontinuity();
         tone_bass_body_comparison_analyzer_.reset();
@@ -4604,6 +4700,13 @@ private:
             settings_.master_strength
         );
 
+        crossfeed_processor_.configure(
+            static_cast<double>(sample_rate),
+            channels,
+            settings_.crossfeed,
+            settings_.master_strength
+        );
+
         ambience_processor_.configure(
             static_cast<double>(sample_rate),
             channels,
@@ -4772,6 +4875,7 @@ private:
         }
 
         width_processor_.reset();
+        crossfeed_processor_.reset();
         ambience_processor_.reset();
         reverb_processor_.reset();
         level_match_processor_.reset();
@@ -4786,6 +4890,7 @@ private:
     unsigned channel_config_ = 0;
     std::vector<channel_filters> filters_;
     stereo_width_processor width_processor_;
+    headphone_crossfeed_processor crossfeed_processor_;
     ambience_processor ambience_processor_;
     reverb_processor reverb_processor_;
     level_match_processor level_match_processor_;
@@ -5092,6 +5197,7 @@ struct ab_comparison_value {
     float reverb = 0.0f;
     float master_strength = 100.0f;
     bool adaptive_tone_balance = false;
+    float crossfeed = 0.0f;
 };
 
 struct ab_comparison_slot {
@@ -5112,7 +5218,8 @@ ab_comparison_value capture_ab_comparison_value(
         settings.ambience,
         settings.reverb,
         settings.master_strength,
-        settings.adaptive_tone_balance
+        settings.adaptive_tone_balance,
+        settings.crossfeed
     };
 }
 
@@ -5128,6 +5235,7 @@ void apply_ab_comparison_value(
     settings.master_strength = value.master_strength;
     settings.adaptive_tone_balance =
         value.adaptive_tone_balance;
+    settings.crossfeed = value.crossfeed;
     settings = sonic_refiner::sanitize(settings);
 }
 
@@ -5156,6 +5264,7 @@ const built_in_preset g_built_in_presets[] = {
     { L"適応型アリーナ", L"Adaptive Arena", { 100.0f, 100.0f, 72.0f, 65.0f, 68.0f, 100.0f, 0.0f, true, true, true, true } },
     { L"適応型ドーム", L"Adaptive Dome", { 100.0f, 100.0f, 85.0f, 75.0f, 85.0f, 100.0f, 0.0f, true, true, true, true } },
     { L"適応型野外", L"Adaptive Open Air", { 100.0f, 100.0f, 75.0f, 20.0f, 10.0f, 100.0f, 0.0f, true, true, true, true } },
+    { L"適応型ヘッドホン自然定位", L"Adaptive Headphone Natural Imaging", { 100.0f, 100.0f, 0.0f, 20.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 50.0f } },
 };
 const wchar_t* built_in_preset_name(
     const built_in_preset& preset,
@@ -5186,6 +5295,7 @@ bool built_in_preset_settings_match(
         same_float(left.width, right.width) &&
         same_float(left.ambience, right.ambience) &&
         same_float(left.reverb, right.reverb) &&
+        same_float(left.crossfeed, right.crossfeed) &&
         same_float(left.master_strength, right.master_strength) &&
         same_float(left.output_gain_db, right.output_gain_db) &&
         left.auto_headroom == right.auto_headroom &&
@@ -5340,7 +5450,7 @@ std::string serialize_user_presets(
     const std::vector<user_preset>& presets
 ) {
     std::ostringstream stream;
-    stream << "SRP5\n";
+    stream << "SRP6\n";
 
     const std::size_t count = (std::min)(
         presets.size(),
@@ -5380,6 +5490,8 @@ std::string serialize_user_presets(
             << (value.enabled ? 1 : 0)
             << '\t'
             << (value.adaptive_tone_balance ? 1 : 0)
+            << '\t'
+            << static_cast<int>(std::lround(value.crossfeed))
             << '\n';
     }
 
@@ -5409,12 +5521,14 @@ bool parse_user_presets(
     const bool srp3_format = line == "SRP3";
     const bool srp4_format = line == "SRP4";
     const bool srp5_format = line == "SRP5";
+    const bool srp6_format = line == "SRP6";
 
     if (!srp1_format &&
         !srp2_format &&
         !srp3_format &&
         !srp4_format &&
-        !srp5_format) {
+        !srp5_format &&
+        !srp6_format) {
         return false;
     }
 
@@ -5434,13 +5548,15 @@ bool parse_user_presets(
         const std::vector<std::string> fields =
             split_tab_fields(line);
         const std::size_t expected_fields =
-            srp5_format
-                ? 12
-                : (srp4_format
+            srp6_format
+                ? 13
+                : (srp5_format
+                    ? 12
+                    : (srp4_format
                     ? 11
                     : (srp3_format
                         ? 10
-                        : (srp2_format ? 9 : 8)));
+                        : (srp2_format ? 9 : 8))));
 
         if (fields.size() != expected_fields) {
             if (strict) {
@@ -5463,6 +5579,7 @@ bool parse_user_presets(
         int width = 0;
         int ambience = 0;
         int reverb = 0;
+        int crossfeed = 0;
         int master_strength = 100;
         int output_gain_steps = 0;
         int auto_headroom = 0;
@@ -5476,7 +5593,7 @@ bool parse_user_presets(
             parse_integer(fields[3], width) &&
             parse_integer(fields[4], ambience);
 
-        if (srp5_format) {
+        if (srp6_format || srp5_format) {
             parsed = parsed &&
                 parse_integer(fields[5], reverb) &&
                 parse_integer(fields[6], master_strength) &&
@@ -5487,7 +5604,8 @@ bool parse_user_presets(
                 parse_integer(
                     fields[11],
                     adaptive_tone_balance
-                );
+                ) &&
+                (!srp6_format || parse_integer(fields[12], crossfeed));
         } else if (srp4_format) {
             parsed = parsed &&
                 parse_integer(fields[5], master_strength) &&
@@ -5525,8 +5643,9 @@ bool parse_user_presets(
             clarity >= 0 && clarity <= 100 &&
             width >= 0 && width <= 100 &&
             ambience >= 0 && ambience <= 100 &&
-            (!srp5_format || (reverb >= 0 && reverb <= 100)) &&
-            (!(srp3_format || srp4_format || srp5_format) ||
+            (!(srp5_format || srp6_format) || (reverb >= 0 && reverb <= 100)) &&
+            (!srp6_format || (crossfeed >= 0 && crossfeed <= 100)) &&
+            (!(srp3_format || srp4_format || srp5_format || srp6_format) ||
                 (master_strength >= 0 &&
                  master_strength <= 100)) &&
             (srp1_format ||
@@ -5535,7 +5654,7 @@ bool parse_user_presets(
             is_boolean_integer(auto_headroom) &&
             is_boolean_integer(level_match) &&
             is_boolean_integer(enabled) &&
-            (!(srp4_format || srp5_format) ||
+            (!(srp4_format || srp5_format || srp6_format) ||
                 is_boolean_integer(adaptive_tone_balance));
 
         if (!values_valid) {
@@ -5549,11 +5668,14 @@ bool parse_user_presets(
         preset.value.clarity = static_cast<float>(clarity);
         preset.value.width = static_cast<float>(width);
         preset.value.ambience = static_cast<float>(ambience);
-        preset.value.reverb = srp5_format
+        preset.value.reverb = (srp5_format || srp6_format)
             ? static_cast<float>(reverb)
             : 0.0f;
+        preset.value.crossfeed = srp6_format
+            ? static_cast<float>(crossfeed)
+            : 0.0f;
         preset.value.master_strength =
-            (srp3_format || srp4_format || srp5_format)
+            (srp3_format || srp4_format || srp5_format || srp6_format)
                 ? static_cast<float>(master_strength)
                 : 100.0f;
         preset.value.output_gain_db = srp1_format
@@ -5563,7 +5685,7 @@ bool parse_user_presets(
         preset.value.level_matched_bypass = level_match != 0;
         preset.value.enabled = enabled != 0;
         preset.value.adaptive_tone_balance =
-            (srp4_format || srp5_format) &&
+            (srp4_format || srp5_format || srp6_format) &&
             adaptive_tone_balance != 0;
         preset.value = sonic_refiner::sanitize(preset.value);
 
@@ -7544,7 +7666,7 @@ private:
     void apply_language() {
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - Preset Manager - 1.2.1"
+            L"Sonic Refiner - Preset Manager - 1.3.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -8004,6 +8126,9 @@ private:
              << L"%\r\n";
         text << L"Reverb: "
              << static_cast<int>(std::lround(value.reverb))
+             << L"%\r\n";
+        text << L"Crossfeed: "
+             << static_cast<int>(std::lround(value.crossfeed))
              << L"%\r\n";
         text << L"Master Strength: "
              << static_cast<int>(std::lround(value.master_strength))
@@ -9846,6 +9971,7 @@ private:
         width_slider_ = GetDlgItem(IDC_WIDTH_SLIDER);
         ambience_slider_ = GetDlgItem(IDC_AMBIENCE_SLIDER);
         reverb_slider_ = GetDlgItem(IDC_REVERB_SLIDER);
+        crossfeed_slider_ = GetDlgItem(IDC_CROSSFEED_SLIDER);
         master_strength_slider_ =
             GetDlgItem(IDC_MASTER_STRENGTH_SLIDER);
         output_gain_slider_ =
@@ -9885,6 +10011,10 @@ private:
         configure_slider(
             reverb_slider_,
             static_cast<int>(std::lround(settings_.reverb))
+        );
+        configure_slider(
+            crossfeed_slider_,
+            static_cast<int>(std::lround(settings_.crossfeed))
         );
         configure_slider(
             master_strength_slider_,
@@ -10023,7 +10153,7 @@ private:
 
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - 1.2.1"
+            L"Sonic Refiner - 1.3.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -10240,6 +10370,23 @@ private:
         );
         ::SetDlgItemTextW(
             m_hWnd,
+            IDC_CROSSFEED_GROUP,
+            localized(language_, L"ヘッドホン定位", L"Headphone Imaging")
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
+            IDC_CROSSFEED_LABEL,
+            localized(language_, L"ヘッドホン定位 (Crossfeed)",
+                      L"Headphone Imaging (Crossfeed)")
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
+            IDC_CROSSFEED_DESCRIPTION,
+            localized(language_, L"左右の分離を自然に和らげます。",
+                      L"Softens hard-panned headphone imaging.")
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
             IDC_GROUP_MASTER,
             localized(
                 language_,
@@ -10318,6 +10465,9 @@ private:
         );
         reverb_slider_.SetPos(
             static_cast<int>(std::lround(settings_.reverb))
+        );
+        crossfeed_slider_.SetPos(
+            static_cast<int>(std::lround(settings_.crossfeed))
         );
         master_strength_slider_.SetPos(
             static_cast<int>(
@@ -10654,6 +10804,8 @@ private:
             static_cast<float>(ambience_slider_.GetPos());
         settings_.reverb =
             static_cast<float>(reverb_slider_.GetPos());
+        settings_.crossfeed =
+            static_cast<float>(crossfeed_slider_.GetPos());
         settings_.master_strength =
             static_cast<float>(
                 master_strength_slider_.GetPos()
@@ -11809,6 +11961,8 @@ private:
             static_cast<int>(std::lround(settings_.ambience));
         const int reverb =
             static_cast<int>(std::lround(settings_.reverb));
+        const int crossfeed =
+            static_cast<int>(std::lround(settings_.crossfeed));
         const int master_strength = static_cast<int>(
             std::lround(settings_.master_strength)
         );
@@ -11967,6 +12121,14 @@ private:
             reverb_text
         );
 
+        pfc::string_formatter crossfeed_text;
+        if (crossfeed == 0 || settings_.master_strength <= 0.0f) {
+            crossfeed_text << localized_utf8(language_, "オフ", "OFF");
+        } else {
+            crossfeed_text << crossfeed << "%";
+        }
+        uSetDlgItemText(m_hWnd, IDC_CROSSFEED_VALUE, crossfeed_text);
+
         pfc::string_formatter master_strength_text;
         master_strength_text
             << master_strength
@@ -12075,6 +12237,7 @@ private:
                 IDC_WIDTH_SLIDER, IDC_WIDTH_VALUE,
                 IDC_AMBIENCE_SLIDER, IDC_AMBIENCE_VALUE,
                 IDC_REVERB_SLIDER, IDC_REVERB_VALUE,
+                IDC_CROSSFEED_SLIDER, IDC_CROSSFEED_VALUE,
                 IDC_BUILTIN_PRESET_COMBO, IDC_BUILTIN_PRESET_LOAD,
                 IDC_PRESET_COMBO, IDC_PRESET_SAVE, IDC_PRESET_LOAD,
                 IDC_PRESET_DELETE,
@@ -12119,6 +12282,7 @@ private:
     CTrackBarCtrl width_slider_;
     CTrackBarCtrl ambience_slider_;
     CTrackBarCtrl reverb_slider_;
+    CTrackBarCtrl crossfeed_slider_;
     CTrackBarCtrl master_strength_slider_;
     CTrackBarCtrl output_gain_slider_;
     CButton enable_checkbox_;

@@ -80,6 +80,11 @@
 #define IDC_REVERB_VALUE                 1069
 #define IDC_REVERB_LABEL                 1070
 #define IDC_REVERB_DESCRIPTION           1071
+#define IDC_CROSSFEED_GROUP              1072
+#define IDC_CROSSFEED_LABEL              1073
+#define IDC_CROSSFEED_SLIDER             1074
+#define IDC_CROSSFEED_VALUE              1075
+#define IDC_CROSSFEED_DESCRIPTION        1076
 
 #define IDC_PM_GROUP_LIST                1101
 #define IDC_PM_LIST                      1102

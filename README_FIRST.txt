@@ -1,73 +1,68 @@
-Sonic Refiner v1.2.1 — Build and Package / ビルドと梱包
+Sonic Refiner v1.3.0 — Build and Package / ビルドと梱包
 
 ENGLISH
 
-Purpose of this development build:
-- Start directly from the formal Sonic Refiner v1.2.0 final source.
-- Fix Processing Monitor window-position persistence when foobar2000 itself is closed.
-- Save the Monitor position immediately when a user finishes moving/resizing it.
-- Keep the existing destroy/quit-time saves as fallback paths.
-- Do not change DSP algorithms, ATB, presets or compatibility formats.
+This package contains the source for the formal Sonic Refiner v1.3.0 build,
+based on the user-validated v1.3.0-dev.2 implementation. The sole functional
+change from v1.3.0-dev.2 is none: only stable build identity and documents are
+updated. DSP/ATB/Crossfeed algorithms and preset values are unchanged.
 
-Required environment:
-- foobar2000 SDK 2025-03-07
-- Visual Studio 2022
-- Windows x64
-- C++17
-- Release / x64
-- WTL
+New in v1.3.0:
+- Adjustable stereo headphone Crossfeed (0-100, default OFF).
+- 19th built-in: Adaptive Headphone Natural Imaging, Crossfeed 50,
+  Depth/Clarity 100/100, Width 0, Ambience 20, Reverb 0, ATB ON.
+- New DSP preset version 11 / user-preset format SRP6.
+- Old DSP preset versions 1-10 and SRP1-SRP5 load with Crossfeed OFF.
+- Existing 18 built-ins and DSP algorithms remain unchanged.
 
-Place this folder at:
+Important: v1.3.0 saved DSP presets (version 11) and user presets (SRP6)
+are NOT backward-readable by v1.2.1. Retain your foobar2000 configuration
+backup and older v1.2.1 .srpbackup if you may need to downgrade.
+
+Requirements: VS2022, Release/x64, C++17, foobar2000 SDK-2025-03-07,
+WTL in F:\foobar2000-dev\WTL\Include.
+
+Copy the CONTENTS of foo_sonic_refiner to:
 F:\foobar2000-dev\SDK-2025-03-07\foobar2000\foo_sonic_refiner
 
-Confirm that this WTL file exists:
-F:\foobar2000-dev\WTL\Include\atlapp.h
+Run build_and_package.cmd.
+Expected output:
+dist\foo_sonic_refiner_v1.3.0.fb2k-component
+dist\SHA256SUMS.txt
 
-Run:
-build_and_package.cmd
-
-Expected package:
-dist\foo_sonic_refiner_v1.2.1.fb2k-component
-
-Test focus:
-- Move the Processing Monitor to a new position.
-- Leave it open and close foobar2000.
-- Restart foobar2000.
-- Confirm the Monitor reopens at the exact latest position.
+The formal v1.3.0 source package must still be built and smoke-tested on
+Windows. Do not publish until successful package/install/playback confirmation.
 
 ------------------------------------------------------------
 
 日本語
 
-この開発版の目的：
-- 正式Sonic Refiner v1.2.0最終ソースを直接基準にします。
-- foobar2000本体を終了した際にProcessing Monitorの最終位置が記憶されない場合がある問題を修正します。
-- Monitorの移動／サイズ変更操作が終わった時点で位置を即時保存します。
-- 既存の破棄時／終了時保存も予備経路として維持します。
-- DSPアルゴリズム、ATB、プリセット、互換形式は変更しません。
+このZIPは、実機で確認済みのv1.3.0-dev.2を正式版化した
+Sonic Refiner v1.3.0用の完成ソースです。
+Crossfeed処理、ATB、既存18プリセット、19番目のCrossfeed 50、
+Auto Headroom、Monitorなど音声処理・機能の実装はdev.2から変更しません。
+正式版のバージョン表記・配布ファイル名・文書だけを更新しています。
 
-必要環境：
-- foobar2000 SDK 2025-03-07
-- Visual Studio 2022
-- Windows x64
-- C++17
-- Release / x64
-- WTL
+v1.3.0の追加機能：
+- ヘッドホン用Crossfeed 0～100（初期値0＝OFF）
+- 19番目の内蔵プリセット「適応型ヘッドホン自然定位」Crossfeed 50、ATB ON
+- DSP preset version 11 / SRP6
+- 旧DSP version 1～10とSRP1～SRP5はCrossfeed 0として読み込み
+- 既存18プリセットと既存DSP処理は変更なし
 
-配置先：
+重要：v1.3.0が新形式で保存したSRP6／version 11は
+旧v1.2.1では読み込めません。以前のfoobar2000設定と旧.srpbackupを
+必ず保管してください。
+
+必要環境：Visual Studio 2022、Release/x64、C++17、
+foobar2000 SDK-2025-03-07、WTL。
+
+展開したfoo_sonic_refinerフォルダの中身を次へ上書きコピー：
 F:\foobar2000-dev\SDK-2025-03-07\foobar2000\foo_sonic_refiner
 
-次のファイルが存在することを確認：
-F:\foobar2000-dev\WTL\Include\atlapp.h
-
-実行：
-build_and_package.cmd
-
+build_and_package.cmd を実行します。
 生成予定：
-dist\foo_sonic_refiner_v1.2.1.fb2k-component
+dist\foo_sonic_refiner_v1.3.0.fb2k-component
+dist\SHA256SUMS.txt
 
-重点確認：
-- Processing Monitorを明確に別の位置へ移動します。
-- Monitorを開いたままfoobar2000本体を終了します。
-- foobar2000を再起動します。
-- Monitorが終了直前の最新位置に復元されることを確認します。
+正式版のWindowsビルド・インストール・再生確認はこれから行います。

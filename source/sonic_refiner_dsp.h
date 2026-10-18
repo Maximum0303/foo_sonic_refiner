@@ -14,6 +14,7 @@ struct settings {
     bool level_matched_bypass = true;
     bool enabled = true;
     bool adaptive_tone_balance = false;
+    float crossfeed = 0.0f; // 0 = bit-identical legacy DSP path
 };
 
 inline constexpr GUID guid = {
@@ -21,7 +22,7 @@ inline constexpr GUID guid = {
     { 0x9e, 0x8a, 0xf8, 0x27, 0xee, 0xc2, 0x9e, 0x93 }
 };
 
-inline constexpr t_uint32 preset_version = 10;
+inline constexpr t_uint32 preset_version = 11;
 
 inline settings sanitize(settings value) {
     value.depth = std::clamp(value.depth, 0.0f, 100.0f);
@@ -29,6 +30,7 @@ inline settings sanitize(settings value) {
     value.width = std::clamp(value.width, 0.0f, 100.0f);
     value.ambience = std::clamp(value.ambience, 0.0f, 100.0f);
     value.reverb = std::clamp(value.reverb, 0.0f, 100.0f);
+    value.crossfeed = std::clamp(value.crossfeed, 0.0f, 100.0f);
     value.master_strength = std::clamp(
         value.master_strength,
         0.0f,
@@ -67,6 +69,8 @@ inline void make_preset(const settings& value, dsp_preset& out) {
     builder << static_cast<t_uint32>(
         safe.adaptive_tone_balance ? 1 : 0
     );
+    // v11: appended, so v10 field order stays identical.
+    builder << safe.crossfeed;
     builder.finish(guid, out);
 }
 
@@ -208,7 +212,7 @@ inline settings parse_preset(const dsp_preset& in) {
             return sanitize(value);
         }
 
-        if (version == preset_version) {
+        if (version == 10 || version == preset_version) {
             t_uint32 adaptive_tone_balance = 0;
             parser >> value.depth;
             parser >> value.clarity;
@@ -221,6 +225,10 @@ inline settings parse_preset(const dsp_preset& in) {
             parser >> level_matched_bypass;
             parser >> enabled;
             parser >> adaptive_tone_balance;
+            if (version == preset_version) {
+                parser >> value.crossfeed;
+            }
+            // All v1-v10 DSP presets default Crossfeed to OFF.
             value.auto_headroom = auto_headroom != 0;
             value.level_matched_bypass =
                 level_matched_bypass != 0;

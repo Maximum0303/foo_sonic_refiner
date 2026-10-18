@@ -1,6 +1,6 @@
-# Sonic Refiner v1.2.1 Quick Start
+# Sonic Refiner v1.3.0 Quick Start
 
-> v1.2.1 fixes Processing Monitor position persistence when foobar2000 is closed. DSP/preset behavior is unchanged.
+> Formal v1.3.0: adds stereo headphone Crossfeed 0–100 (default OFF) and a 19th built-in Adaptive Headphone Natural Imaging preset at **Crossfeed 50**, with ATB ON. Back up v1.2.1 settings before using new SRP6 / version 11 data.
 >
 > v1.2.0 adds **Adaptive Bass Emphasis / 適応型低域強調** and **Adaptive Treble Emphasis / 適応型高域強調**. These are built-in preset additions only; ATB/DSP algorithms and compatibility formats are unchanged.
 
@@ -57,7 +57,7 @@ The display refreshes every 100 ms. Right-click the monitor and choose **How to 
 - **Adaptive Standard**: ATB enabled with full Low / High correction allowance
 - **Adaptive Hall / Arena / Dome / Open Air**: venue-style soundstage and Reverb
 
-Sonic Refiner has 16 built-in presets. `Custom` is a UI state, not a 17th preset.
+Sonic Refiner has 19 built-in presets. `Custom` is a UI state, not a 20th preset.
 
 ### 5. Adjust
 
@@ -75,15 +75,15 @@ With ATB On, Depth and Clarity are automatic-correction limits rather than fixed
 
 Use **Preset Manager...** for Search, preview, Apply, New from Current, Update from Current, Duplicate, Rename, Delete, Backup, Restore, and reordering.
 
-User presets are saved in **SRP5**. Up to 20 user presets can be stored.
+User presets are saved in **SRP6**. Up to 20 user presets can be stored.
 
 ### 7. Backup and compatibility
 
 - Backup extension: `.srpbackup`
-- Current user-preset format: SRP5
-- Current DSP preset format: `preset_version 10`
-- SRP1-SRP4 and DSP preset versions 1-9 remain readable
-- Older presets load with Reverb = 0
+- Current user-preset format: SRP6
+- Current DSP preset format: `preset_version 11`
+- SRP1-SRP5 and DSP preset versions 1-10 remain readable
+- Older formats without Reverb load with Reverb = 0; without Crossfeed load with Crossfeed = 0
 
 Auto Headroom Protection is lightweight protection, not a True Peak limiter. Final loudness and True Peak management remain the downstream R128 component's responsibility.
 
@@ -142,7 +142,7 @@ Playbackメニューから **Sonic Refiner 補正モニター** を選びます�
 - **適応型標準**：ATBを有効にし、低域／高域自動補正の許容量を最大化
 - **適応型ホール／アリーナ／ドーム／野外**：会場風の音場とReverb
 
-内蔵プリセットは16種類です。「カスタム」はUI状態であり17番目のプリセットではありません。
+内蔵プリセットは19種類です。「カスタム」はUI状態であり20番目のプリセットではありません。
 
 ### 5. 調整
 
@@ -160,15 +160,15 @@ ATB ON時はDepth／Clarityが自動補正の上限になります。100%は最�
 
 **プリセット管理...** から、Search、プレビュー、Apply、New from Current、Update from Current、Duplicate、Rename、Delete、Backup、Restore、並び替えを利用できます。
 
-任意プリセットの現行形式は **SRP5**、最大20件です。
+任意プリセットの現行形式は **SRP6**、最大20件です。
 
 ### 7. バックアップと互換性
 
 - バックアップ拡張子：`.srpbackup`
-- 任意プリセット現行形式：SRP5
-- DSP preset現行形式：`preset_version 10`
-- SRP1～SRP4、DSP preset version 1～9も引き続き読込可能
-- 旧プリセットのReverbは0として読み込み
+- 任意プリセット現行形式：SRP6
+- DSP preset現行形式：`preset_version 11`
+- SRP1～SRP5、DSP preset version 1～10も引き続き読込可能
+- Reverb項目のない旧プリセットはReverb 0、Crossfeed項目のない旧形式はCrossfeed 0として読み込み
 
 自動ヘッドルーム保護は軽量な保護で、True Peakリミッターではありません。最終ラウドネスとTrue Peak管理は後段R128が担当します。
 
@@ -177,3 +177,13 @@ ATB ON時はDepth／Clarityが自動補正の上限になります。100%は最�
 After installation, use **Playback → Sonic Refiner Settings...** or assign the same command in **Preferences → Keyboard Shortcuts**.
 
 インストール後は **Playback → Sonic Refiner の設定...** から直接開けます。同じコマンドには **Preferences → Keyboard Shortcuts** から任意のキーを割り当てられます。
+
+
+## Headphone imaging (v1.3.0)
+
+Crossfeed 0 = OFF. For the new **Adaptive Headphone Natural Imaging** preset,
+Crossfeed starts at **50**, Width 0, Ambience 20, Reverb 0, and ATB is ON.
+Listen at a comfortable volume. Crossfeed can reduce extreme left/right isolation;
+it does not guarantee sound in front of the head.
+
+**注意 / Note:** 新しいSRP6 / version 11で保存したデータは旧v1.2.1では読み込めません。 / New SRP6 / version 11 data cannot be read by older v1.2.1.

@@ -1,4 +1,4 @@
-Sonic Refiner v1.2.1
+Sonic Refiner v1.3.0
 Adaptive Audio Enhancement DSP for foobar2000
 
 ============================================================
@@ -8,17 +8,28 @@ ENGLISH
 Sonic Refiner is a real-time tone and soundstage enhancement DSP for
 foobar2000 2.x on Windows x64.
 
-DEVELOPMENT BUILD
-v1.2.1
-
-V1.2.1-DEV.1 PROCESSING MONITOR POSITION FIX
-- Saves the Processing Monitor position immediately after a user move/resize operation.
-- Fixes the case where closing foobar2000 could restore an older Monitor position on next startup.
-- Existing destroy/quit-time position saves remain as fallback paths.
-- DSP algorithms, ATB, 18 built-in preset values and compatibility formats are unchanged.
-
 STABLE RELEASE
-v1.2.0
+v1.3.0
+
+V1.3.0 HEADPHONE CROSSFEED
+- Adds adjustable stereo Crossfeed 0–100, default 0/OFF.
+- 19th built-in preset Adaptive Headphone Natural Imaging / 適応型ヘッドホン自然定位:
+  Crossfeed 50, Depth/Clarity 100/100, Width 0, Ambience 20,
+  Reverb 0, Master 100, Output 0.0 dB, Auto Headroom ON,
+  Level-Matched Bypass ON, Sonic Refiner ON and ATB ON.
+- Keeps previous 18 presets unchanged and Crossfeed OFF for existing presets.
+- Stores Crossfeed in SRP6 / DSP preset version 11 and includes it in A/B
+  comparison and Preset Manager preview.
+- Reads older SRP1–SRP5 and DSP preset versions 1–10 with Crossfeed OFF.
+- Preserves V1 `.srpbackup` outer header and older backup restoration.
+- New-format v1.3.0 saves are not readable by v1.2.1. Keep older backups.
+- Crossfeed is not individualized HRTF and does not guarantee externalization.
+
+V1.2.1 PROCESSING MONITOR POSITION FIX
+- Saves the Processing Monitor position after a user finishes moving/resizing it.
+- Resolves position persistence when closing and reopening foobar2000.
+- Existing destroy/quit position saves remain as fallback paths.
+- UI-only fix; formal v1.2.1 has 18 built-ins, SRP5, preset version 10.
 
 V1.2.0 ADAPTIVE EMPHASIS PRESETS
 - Adds Adaptive Bass Emphasis / 適応型低域強調: Depth 100, Clarity 65, Width 50, Ambience 40, Reverb 0.
@@ -49,7 +60,7 @@ V1.0.0 STABLE MILESTONE
 - SRP5, preset_version 10, .srpbackup and legacy readers remain unchanged.
 - Built-in Help / Glossary / Important Notes are confirmed as the v1.0 baseline terminology.
 - Broad real-machine regression validation completed before formalization.
-- Formal package: foo_sonic_refiner_v1.0.0.fb2k-component.
+- Formal package: foo_sonic_refiner_v1.3.0.fb2k-component.
 
 V0.9.2 PRE-V1.0 POLISH
 - Fixed stale user-facing Depth / Clarity descriptions so both 100% maxima are +15.0 dB.
@@ -160,9 +171,12 @@ BUILT-IN PRESETS
 14. Adaptive Arena
 15. Adaptive Dome
 16. Adaptive Open Air
+17. Adaptive Bass Emphasis
+18. Adaptive Treble Emphasis
+19. Adaptive Headphone Natural Imaging
 
 The original 12 presets keep Reverb = 0.
-Custom is a UI state, not a 17th built-in preset.
+Custom is a UI state, not a 20th built-in preset.
 
 ADAPTIVE TONE BALANCE
 ATB is Off by default.
@@ -263,7 +277,7 @@ PRESET COMPATIBILITY
   SONIC_REFINER_PRESET_BACKUP_V1
 
 INSTALLATION
-1. Install foo_sonic_refiner_v1.0.0.fb2k-component generated from this formal source.
+1. Install foo_sonic_refiner_v1.3.0.fb2k-component generated from this formal source.
 2. Restart foobar2000.
 3. Add Sonic Refiner in DSP Manager.
 4. If R128 Real-time Loudness Normalizer is used, place it after Sonic Refiner.
@@ -281,11 +295,16 @@ Sonic Refinerは、foobar2000 2.x（Windows x64）向けの
 リアルタイム音色・音場補正DSPです。
 
 正式安定版
-v1.0.0
+v1.3.0
 
-正式版
-正式版
-v1.1.0
+V1.3.0 ヘッドホン用Crossfeed
+- Crossfeed 0～100（初期値0＝OFF）を追加。
+- 19番目の内蔵プリセット「適応型ヘッドホン自然定位」は
+  Crossfeed 50、Depth/Clarity 100/100、Width 0、Ambience 20、Reverb 0、ATB ON。
+- 既存18プリセットは変更せず、Crossfeed 0。
+- 新規保存形式はDSP version 11／SRP6、旧形式はCrossfeed 0で読込。
+- `.srpbackup`外側ヘッダーV1を維持。旧v1.2.1へ戻す場合は旧Backupを使用。
+- Crossfeedは頭外・前方定位を保証するものではありません。
 
 V1.2.0 適応型強調プリセット
 - 適応型低域強調 / Adaptive Bass Emphasisを追加：Depth 100、Clarity 65、Width 50、Ambience 40、Reverb 0。
@@ -316,7 +335,7 @@ V1.0.0 正式安定版
 - SRP5、preset_version 10、.srpbackup、旧形式readerを維持。
 - 内蔵Help／Glossary／Important Notesをv1.0の正式基準用語として確定。
 - 広範囲の実機回帰確認を完了。
-- 正式パッケージ：foo_sonic_refiner_v1.0.0.fb2k-component。
+- 正式パッケージ：foo_sonic_refiner_v1.3.0.fb2k-component。
 
 V0.9.2 v1.0前の仕上げ
 - 固定Depth / Clarityの説明を100%時最大+15.0 dBへ統一。
@@ -425,9 +444,12 @@ V0.8.0 新会場プリセット
 14. 適応型アリーナ
 15. 適応型ドーム
 16. 適応型野外
+17. 適応型低域強調
+18. 適応型高域強調
+19. 適応型ヘッドホン自然定位
 
 既存12種類はReverb = 0のままです。
-「カスタム」はUI状態であり、17番目の内蔵プリセットではありません。
+「カスタム」はUI状態であり、20番目の内蔵プリセットではありません。
 
 ADAPTIVE TONE BALANCE
 ATBの初期状態はOFFです。
@@ -519,17 +541,18 @@ Sonic Refinerで作った音色・音場・Reverbをなるべくそのまま生�
 Sonic RefinerのDepth / Clarity / ATBとの役割重複に注意してください。
 
 プリセット互換性
-- DSP書込形式：preset_version 10
-- 任意プリセット書込形式：SRP5
-- SRP1 / SRP2 / SRP3 / SRP4 / SRP5を読込可能
-- DSP preset version 1～10を読込可能
+- DSP書込形式：preset_version 11
+- 任意プリセット書込形式：SRP6
+- SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6を読込可能
+- DSP preset version 1～11を読込可能
+- 旧形式のCrossfeedは0（OFF）
 - Reverb項目を持たない旧プリセットはReverb = 0
 - 旧.srpbackupも復元可能
 - .srpbackup外側ヘッダー：
   SONIC_REFINER_PRESET_BACKUP_V1
 
 インストール
-1. この正式ソースから生成したfoo_sonic_refiner_v1.0.0.fb2k-componentをインストールします。
+1. この正式ソースから生成したfoo_sonic_refiner_v1.3.0.fb2k-componentをインストールします。
 2. foobar2000を再起動します。
 3. DSP ManagerへSonic Refinerを追加します。
 4. R128 Real-time Loudness Normalizerを併用する場合は、
@@ -538,3 +561,9 @@ Sonic RefinerのDepth / Clarity / ATBとの役割重複に注意してくださ�
 ライセンス
 MIT License
 Copyright (c) 2026 Maximum
+
+
+v1.3.0: adjustable stereo headphone Crossfeed (0-100), 19th built-in
+Adaptive Headphone Natural Imaging (Crossfeed 50, Width 0,
+Ambience 20, Reverb 0, ATB ON), SRP6 and preset version 11.
+Crossfeed 0 bypasses processing. Keep pre-upgrade backups for downgrading.

@@ -1,0 +1,25 @@
+Sonic Refiner v1.3.0 — formal source implementation summary
+
+Baseline: user-tested Sonic Refiner v1.3.0-dev.2.
+New feature originally introduced in dev.1: stereo Crossfeed 0-100, center-preserving
+stereo-difference low-pass/delay stage between Width and Ambience; 0 bypasses.
+
+Preset: 19th Adaptive Headphone Natural Imaging / 適応型ヘッドホン自然定位.
+Final Crossfeed starting strength: 50, selected after user headphone auditions.
+Other values: Depth/Clarity 100/100; Width 0; Ambience 20; Reverb 0;
+Master 100; Output 0.0 dB; Auto Headroom ON; LMB ON; enabled ON; ATB ON.
+Existing 18 built-ins keep their names/order/values and Crossfeed OFF.
+
+DSP preset write format: version 11; reads versions 1–10 with Crossfeed OFF.
+User preset write format: SRP6; reads SRP1–SRP5 with Crossfeed OFF.
+.srpbackup outer header V1 is unchanged. A/B and Preset Manager preview include Crossfeed.
+
+Promotion from validated dev.2: build identity, package name and active
+documentation only. No change to Crossfeed audio algorithm, coefficients,
+existing DSP/ATB/Auto Headroom/Reverb algorithms, preset values, serialization
+logic, or Monitor behavior.
+
+Downgrade: v1.3.0-written new settings/backups are NOT readable by v1.2.1.
+Keep foobar2000 profile and v1.2.1 .srpbackup backup.
+
+Formal VS2022 Release/x64 build and in-player smoke test are pending for this source.
