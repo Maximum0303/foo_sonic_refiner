@@ -7666,7 +7666,7 @@ private:
     void apply_language() {
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - Preset Manager - 1.3.0"
+            L"Sonic Refiner - Preset Manager - 1.4.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -9985,6 +9985,12 @@ private:
             GetDlgItem(IDC_ADAPTIVE_TONE_BALANCE);
         built_in_preset_combo_ =
             GetDlgItem(IDC_BUILTIN_PRESET_COMBO);
+        ::SendMessageW(
+            built_in_preset_combo_,
+            CB_SETDROPPEDWIDTH,
+            340,
+            0
+        );
         preset_combo_ = GetDlgItem(IDC_PRESET_COMBO);
         language_combo_ = GetDlgItem(IDC_LANGUAGE_COMBO);
         language_mode_ = load_ui_language_mode();
@@ -10153,7 +10159,7 @@ private:
 
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - 1.3.0"
+            L"Sonic Refiner - 1.4.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -10520,16 +10526,28 @@ private:
         for (t_size index = 0;
              index < built_in_preset_count;
              ++index) {
+            const built_in_preset& preset =
+                g_built_in_presets[index];
+            const wchar_t* category = preset.value.adaptive_tone_balance
+                ? localized(
+                    language_,
+                    L"[適応型] ",
+                    L"[ADAPTIVE] "
+                )
+                : localized(
+                    language_,
+                    L"[通常] ",
+                    L"[NORMAL] "
+                );
+            const std::wstring display_name =
+                std::wstring(category) +
+                built_in_preset_name(preset, language_);
+
             ::SendMessageW(
                 built_in_preset_combo_,
                 CB_ADDSTRING,
                 0,
-                reinterpret_cast<LPARAM>(
-                    built_in_preset_name(
-                        g_built_in_presets[index],
-                        language_
-                    )
-                )
+                reinterpret_cast<LPARAM>(display_name.c_str())
             );
         }
 

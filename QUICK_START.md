@@ -1,6 +1,8 @@
-# Sonic Refiner v1.3.0 Quick Start
+# Sonic Refiner v1.4.0 Quick Start
 
-> Formal v1.3.0: adds stereo headphone Crossfeed 0–100 (default OFF) and a 19th built-in Adaptive Headphone Natural Imaging preset at **Crossfeed 50**, with ATB ON. Back up v1.2.1 settings before using new SRP6 / version 11 data.
+> Formal v1.4.0: the built-in preset list now shows `[NORMAL]` for presets 1–11 and `[ADAPTIVE]` for presets 12–19 (Japanese: `[通常]` / `[適応型]`). The drop-down list is wider. Preset names, order, values and DSP processing are unchanged.
+>
+> v1.3.0 added stereo headphone Crossfeed 0–100 (default OFF) and the 19th built-in Adaptive Headphone Natural Imaging preset at **Crossfeed 50**, with ATB ON. New SRP6 / version 11 saves are not readable by v1.2.1.
 >
 > v1.2.0 adds **Adaptive Bass Emphasis / 適応型低域強調** and **Adaptive Treble Emphasis / 適応型高域強調**. These are built-in preset additions only; ATB/DSP algorithms and compatibility formats are unchanged.
 
@@ -57,7 +59,7 @@ The display refreshes every 100 ms. Right-click the monitor and choose **How to 
 - **Adaptive Standard**: ATB enabled with full Low / High correction allowance
 - **Adaptive Hall / Arena / Dome / Open Air**: venue-style soundstage and Reverb
 
-Sonic Refiner has 19 built-in presets. `Custom` is a UI state, not a 20th preset.
+Sonic Refiner has 19 built-in presets. `[NORMAL]` identifies presets 1–11 and `[ADAPTIVE]` identifies presets 12–19. `Custom` is a UI state, not a 20th preset.
 
 ### 5. Adjust
 
@@ -142,7 +144,7 @@ Playbackメニューから **Sonic Refiner 補正モニター** を選びます�
 - **適応型標準**：ATBを有効にし、低域／高域自動補正の許容量を最大化
 - **適応型ホール／アリーナ／ドーム／野外**：会場風の音場とReverb
 
-内蔵プリセットは19種類です。「カスタム」はUI状態であり20番目のプリセットではありません。
+内蔵プリセットは19種類です。[通常] は1～11番、[適応型] は12～19番の分類表示です。「カスタム」はUI状態であり20番目のプリセットではありません。
 
 ### 5. 調整
 

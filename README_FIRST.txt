@@ -1,68 +1,47 @@
-Sonic Refiner v1.3.0 — Build and Package / ビルドと梱包
+Sonic Refiner v1.4.0 — Build and Package / ビルドと梱包
 
 ENGLISH
 
-This package contains the source for the formal Sonic Refiner v1.3.0 build,
-based on the user-validated v1.3.0-dev.2 implementation. The sole functional
-change from v1.3.0-dev.2 is none: only stable build identity and documents are
-updated. DSP/ATB/Crossfeed algorithms and preset values are unchanged.
+This is the formal v1.4.0 source package, based on the tested v1.4.0-dev.1
+build. It adds category prefixes to the 19 built-in preset names and widens
+the drop-down list. Preset names, order, values, DSP processing, ATB,
+Crossfeed, and preset serialization formats remain unchanged.
 
-New in v1.3.0:
-- Adjustable stereo headphone Crossfeed (0-100, default OFF).
-- 19th built-in: Adaptive Headphone Natural Imaging, Crossfeed 50,
-  Depth/Clarity 100/100, Width 0, Ambience 20, Reverb 0, ATB ON.
-- New DSP preset version 11 / user-preset format SRP6.
-- Old DSP preset versions 1-10 and SRP1-SRP5 load with Crossfeed OFF.
-- Existing 18 built-ins and DSP algorithms remain unchanged.
+Build environment:
+- Visual Studio 2022 Build Tools, MSVC v143, Windows 11 SDK
+- Release / x64
+- foobar2000 SDK 2025-03-07
+- WTL at F:\foobar2000-dev\WTL\Include
 
-Important: v1.3.0 saved DSP presets (version 11) and user presets (SRP6)
-are NOT backward-readable by v1.2.1. Retain your foobar2000 configuration
-backup and older v1.2.1 .srpbackup if you may need to downgrade.
-
-Requirements: VS2022, Release/x64, C++17, foobar2000 SDK-2025-03-07,
-WTL in F:\foobar2000-dev\WTL\Include.
-
-Copy the CONTENTS of foo_sonic_refiner to:
-F:\foobar2000-dev\SDK-2025-03-07\foobar2000\foo_sonic_refiner
-
-Run build_and_package.cmd.
+From this folder, run build_and_package.cmd.
 Expected output:
-dist\foo_sonic_refiner_v1.3.0.fb2k-component
-dist\SHA256SUMS.txt
+- dist\foo_sonic_refiner_v1.4.0.fb2k-component
+- dist\SHA256SUMS.txt
 
-The formal v1.3.0 source package must still be built and smoke-tested on
-Windows. Do not publish until successful package/install/playback confirmation.
+The package script uses the v1.4.0 component filename. The development
+v1.4.0-dev.1 component and checksum, if present in dist, are not overwritten.
+The formal component must be built and its version confirmed in foobar2000
+before publication.
 
 ------------------------------------------------------------
 
 日本語
 
-このZIPは、実機で確認済みのv1.3.0-dev.2を正式版化した
-Sonic Refiner v1.3.0用の完成ソースです。
-Crossfeed処理、ATB、既存18プリセット、19番目のCrossfeed 50、
-Auto Headroom、Monitorなど音声処理・機能の実装はdev.2から変更しません。
-正式版のバージョン表記・配布ファイル名・文書だけを更新しています。
+このZIPは、実機テスト済みのv1.4.0-dev.1を基にした正式版v1.4.0用ソースです。
+19種類の内蔵プリセット名に分類表示を追加し、ドロップダウンの表示幅を広げます。
+プリセットの名称・順番・設定値、DSP処理、ATB、Crossfeed、保存形式は変更しません。
 
-v1.3.0の追加機能：
-- ヘッドホン用Crossfeed 0～100（初期値0＝OFF）
-- 19番目の内蔵プリセット「適応型ヘッドホン自然定位」Crossfeed 50、ATB ON
-- DSP preset version 11 / SRP6
-- 旧DSP version 1～10とSRP1～SRP5はCrossfeed 0として読み込み
-- 既存18プリセットと既存DSP処理は変更なし
+ビルド環境：
+- Visual Studio 2022 Build Tools、MSVC v143、Windows 11 SDK
+- Release / x64
+- foobar2000 SDK 2025-03-07
+- WTL：F:\foobar2000-dev\WTL\Include
 
-重要：v1.3.0が新形式で保存したSRP6／version 11は
-旧v1.2.1では読み込めません。以前のfoobar2000設定と旧.srpbackupを
-必ず保管してください。
+このフォルダーで build_and_package.cmd を実行してください。
+出力先：
+- dist\foo_sonic_refiner_v1.4.0.fb2k-component
+- dist\SHA256SUMS.txt
 
-必要環境：Visual Studio 2022、Release/x64、C++17、
-foobar2000 SDK-2025-03-07、WTL。
-
-展開したfoo_sonic_refinerフォルダの中身を次へ上書きコピー：
-F:\foobar2000-dev\SDK-2025-03-07\foobar2000\foo_sonic_refiner
-
-build_and_package.cmd を実行します。
-生成予定：
-dist\foo_sonic_refiner_v1.3.0.fb2k-component
-dist\SHA256SUMS.txt
-
-正式版のWindowsビルド・インストール・再生確認はこれから行います。
+ビルドスクリプトはv1.4.0専用のコンポーネント名を使用します。
+distに開発版v1.4.0-dev.1の成果物が残っている場合も、それらは上書きしません。
+公開前に正式版コンポーネントをビルドし、foobar2000上でバージョンを確認してください。

@@ -1,4 +1,4 @@
-Sonic Refiner v1.3.0
+Sonic Refiner v1.4.0
 Adaptive Audio Enhancement DSP for foobar2000
 
 ============================================================
@@ -9,6 +9,17 @@ Sonic Refiner is a real-time tone and soundstage enhancement DSP for
 foobar2000 2.x on Windows x64.
 
 STABLE RELEASE
+v1.4.0
+
+V1.4.0 BUILT-IN PRESET CATEGORIES
+- Adds [NORMAL] / [ADAPTIVE] prefixes to the 19 built-in preset names.
+- Japanese UI uses [通常] / [適応型].
+- Keeps the original 19 preset names, order, values and selection mapping unchanged.
+- Custom remains a separate UI state and is not a built-in preset.
+- Widens the built-in preset drop-down list for readability.
+- UI-only change: DSP processing and preset serialization formats are unchanged.
+
+PREVIOUS RELEASE
 v1.3.0
 
 V1.3.0 HEADPHONE CROSSFEED
@@ -296,6 +307,13 @@ Sonic Refinerは、foobar2000 2.x（Windows x64）向けの
 
 正式安定版
 v1.3.0
+
+V1.4.0-DEV.1 内蔵プリセットの分類表示
+- 19種類の内蔵プリセット名に [NORMAL] / [ADAPTIVE] の分類表示を追加。
+- 日本語UIでは [通常] / [適応型] と表示。
+- 既存19種類の名称、順番、設定値、選択対応は変更しません。
+- Customは従来どおり独立したUI状態で、内蔵プリセットには含みません。
+- UIのみの変更です。DSP処理とプリセット保存形式は変更しません。
 
 V1.3.0 ヘッドホン用Crossfeed
 - Crossfeed 0～100（初期値0＝OFF）を追加。

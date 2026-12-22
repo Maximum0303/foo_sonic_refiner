@@ -1,3 +1,19 @@
+## v1.4.0 (formal release)
+
+- Formalize the tested v1.4.0-dev.1 built-in preset category display.
+- Add [NORMAL] / [ADAPTIVE] prefixes to built-in presets 1–11 and 12–19 respectively; Japanese UI uses [通常] / [適応型].
+- Widen the built-in preset drop-down list for readability.
+- Preserve all 19 preset names, order, parameter values, and selection mapping; `Custom` remains a separate UI state.
+- UI-only change. DSP processing, ATB, Crossfeed, preset serialization formats, and backup compatibility are unchanged from v1.3.0.
+
+## v1.4.0-dev.1 (development / test build)
+
+- Add [NORMAL] / [ADAPTIVE] category prefixes to built-in presets 1–11 and 12–19 respectively; Japanese UI uses [通常] / [適応型].
+- Preserve all 19 preset names, order, values, and selection mapping; `Custom` remains a separate UI state.
+- Widen the built-in preset drop-down list for readability.
+- UI-only change; DSP processing, ATB, preset serialization formats, and backup compatibility are unchanged.
+- Package as v1.4.0-dev.1 with a version-specific artifact name and checksum file so the formal v1.3.0 artifacts are not overwritten.
+
 ## v1.3.0 (formal release)
 
 - Formalize the user-validated v1.3.0-dev.2 Crossfeed feature without changing DSP processing from dev.2.

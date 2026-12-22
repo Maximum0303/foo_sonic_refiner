@@ -1,0 +1,32 @@
+Sonic Refiner v1.4.0 — Implementation Summary
+
+Purpose
+-------
+Improve readability of the built-in preset selector as the preset list has grown.
+
+User-visible changes
+--------------------
+- Built-in presets #1–#11 display the category prefix [NORMAL] in English and [通常] in Japanese.
+- Built-in presets #12–#19 display the category prefix [ADAPTIVE] in English and [適応型] in Japanese.
+- The built-in preset drop-down list width is increased so the categorized names are easier to read.
+
+Preserved behavior
+------------------
+- All 19 built-in preset names, order, parameter values, and index-to-preset mapping are preserved.
+- `Custom` remains a separate UI state and is not a built-in preset.
+- No built-in preset was added, removed, renamed, or reordered.
+- DSP audio processing, ATB, Crossfeed, preset serialization, and backup compatibility are unchanged from v1.3.0.
+- No DSP preset version or user-preset format change is introduced.
+
+Verification
+------------
+- Release/x64 build and packaging completed successfully with Visual Studio 2022 Build Tools.
+- Formal component SHA-256 verified by the user:
+  f8ca206ac0e578d291bcfc0bf7959aa514e915ddfb3dc2188f6c8123114546c6
+- Formal component installed; foobar2000 Components displayed version 1.4.0.
+- Japanese and English category labels, standard/adaptive preset loading, preset #19, playback, and restart persistence were user-confirmed.
+- GitHub publication remains pending.
+
+Release type
+------------
+Feature release (UI usability improvement only); no audio-processing behavior change.

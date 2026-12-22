@@ -1,7 +1,6 @@
-> **Latest stable release: Sonic Refiner v1.3.0.**
-> New Crossfeed defaults to OFF; settings saved as DSP version 11 / SRP6
-> cannot be read by v1.2.1. Keep a copy of your old foobar2000 configuration
-> and the v1.2.1 `.srpbackup` before upgrading.
+> **Latest stable release: Sonic Refiner v1.4.0.**
+> v1.4.0 adds category labels to the built-in preset selector: `[NORMAL]` for presets 1–11 and `[ADAPTIVE]` for presets 12–19 (`[通常]` / `[適応型]` in Japanese). Preset names, order and values are unchanged.
+> v1.3.0 introduced headphone Crossfeed (default OFF). Settings saved as DSP version 11 / SRP6 cannot be read by v1.2.1; keep older configuration and `.srpbackup` backups before downgrading.
 
 # Sonic Refiner
 
@@ -9,7 +8,7 @@
 
 Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 2.x on Windows x64.
 
-> **v1.3.0** adds adjustable headphone Crossfeed (0–100), with 19th Adaptive Headphone Natural Imaging preset starting at **Crossfeed 50**. Existing 18 presets are unchanged and Crossfeed OFF.
+> **v1.4.0** improves built-in preset list readability with `[NORMAL]` / `[ADAPTIVE]` category prefixes (Japanese: `[通常]` / `[適応型]`). This is a UI-only change; audio processing and preset values are unchanged.
 
 > v0.8.4 redesigns Auto Headroom so brief transients no longer cause an abrupt whole-signal attenuation; sustained high peaks are handled with smoothed detection and gain movement.
 
@@ -20,6 +19,13 @@ Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 
 ---
 
 ## English
+
+## What's new in v1.4.0
+
+- Adds `[NORMAL]` prefixes to built-in presets 1–11 and `[ADAPTIVE]` prefixes to presets 12–19; Japanese UI uses `[通常]` and `[適応型]`.
+- Widens the built-in preset drop-down list for readability.
+- Preserves all 19 preset names, order, parameter values and selection mapping. `Custom` remains a separate UI state.
+- UI-only change: DSP processing, ATB, Crossfeed, preset serialization and backup compatibility are unchanged from v1.3.0.
 
 ## What's new in v1.3.0
 
@@ -335,7 +341,7 @@ In particular, **3-Band Adaptive** may overlap with Sonic Refiner's Depth / Clar
 
 ## Installation
 
-1. Install `foo_sonic_refiner_v1.3.0.fb2k-component` generated from this formal source.
+1. Install `foo_sonic_refiner_v1.4.0.fb2k-component` generated from this formal source.
 2. Open the component package and follow the foobar2000 installation prompt.
 3. Restart foobar2000.
 4. Add **Sonic Refiner** to the active DSP chain in DSP Manager.
@@ -377,6 +383,13 @@ Copyright (c) 2026 Maximum
 
 # 日本語
 
+## v1.4.0 の追加内容
+
+- 内蔵プリセット1～11番に `[通常]`、12～19番に `[適応型]` の分類表示を追加しました（英語UIでは `[NORMAL]` / `[ADAPTIVE]`）。
+- 分類表示を読みやすくするため、内蔵プリセットのドロップダウン表示幅を広げました。
+- 既存19種類の名称・順番・設定値・選択時の対応関係は維持しています。「カスタム」は独立したUI状態です。
+- UIのみの変更です。DSP処理、ATB、Crossfeed、プリセット保存形式、バックアップ互換性はv1.3.0から変更していません。
+
 ## v1.3.0 の追加内容
 
 - ヘッドホン用のCrossfeed（0～100、初期0＝OFF）を追加しました。
@@ -396,7 +409,7 @@ Copyright (c) 2026 Maximum
 
 **Sonic Refiner** は、foobar2000 2.x（Windows x64）向けのリアルタイム音色・音場補正DSPです。
 
-> 正式安定版：**v1.2.0** — **「適応型低域強調」** と **「適応型高域強調」** を追加した内蔵プリセット更新版です。ATB／DSPアルゴリズムは変更していません。
+> 正式安定版：**v1.4.0** — 内蔵プリセットを「通常」と「適応型」に分類して表示するUI改善版です。DSP処理・既存プリセット値は変更していません。
 
 > v0.8.4では自動ヘッドルーム保護を改善し、一瞬のピークで全体音量を急減衰させず、持続的な高ピークだけを平滑化して保護します。
 
@@ -570,7 +583,7 @@ Reverb    = 後期残響・余韻・テール
 
 ## 内蔵プリセット
 
-内蔵プリセットは現在19種類です。従来の会場プリセットに加え、v1.2.0で低域・高域の適応型強調2種、v1.3.0で「適応型ヘッドホン自然定位」を追加しています。
+内蔵プリセットは現在19種類です。v1.4.0では1～11番を `[通常]`、12～19番を `[適応型]` として分類表示します。従来の会場プリセットに加え、v1.2.0で低域・高域の適応型強調2種、v1.3.0で「適応型ヘッドホン自然定位」を追加しています。
 
 新しい会場プリセットは：
 
@@ -681,7 +694,7 @@ Sonic Refinerで作った音色・音場・Reverbをなるべくそのまま生�
 
 ## インストール
 
-1. この正式ソースから生成した `foo_sonic_refiner_v1.3.0.fb2k-component` をインストールします。
+1. この正式ソースから生成した `foo_sonic_refiner_v1.4.0.fb2k-component` をインストールします。
 2. ファイルを開き、foobar2000の確認画面に従ってインストールします。
 3. foobar2000を再起動します。
 4. DSP Managerで **Sonic Refiner** を使用中のDSPへ追加します。
