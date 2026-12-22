@@ -1,3 +1,42 @@
+## [1.5.0] - 2026-12-23
+
+### Changed
+- Formalizes the user-validated v1.5.0-dev.2 Auto Low startup stabilization.
+- Keeps ATB analysis starting from the first audio block at track playback start and keeps the first complete valid 1-second analysis window eligible to begin correction.
+- Caps the provisional Auto Low target at +3.0 dB while fewer than six valid analysis windows are available.
+- Once six valid windows are available, the existing shortage/stability gate decides whether the full calculated Auto Low target (up to +15.0 dB) is allowed.
+- Keeps Auto High startup behavior unchanged and retains upward / downward correction rates of 8.0 / 1.0 dB/s.
+
+### Compatibility
+- Analysis formulas, normal history size and stability thresholds, Master Strength, input signal gate, seek / track reset behavior and the 0.18-second transition are unchanged.
+- Built-in preset values, DSP preset serialization, user-preset formats and `.srpbackup` compatibility are unchanged.
+
+### Validation
+- The v1.5.0-dev.2 Release / x64 build and component packaging completed.
+- The development component SHA-256 was verified against its checksum manifest.
+- The user installed the development component and confirmed the Auto Low startup improvement, sustained low-frequency correction after the six-window gate, Auto High behavior and ATB OFF behavior.
+- The formal v1.5.0 component must be built and verified from this source build input before publication.
+
+## v1.5.0-dev.2 (validated development / test build)
+
+- Keep ATB analysis starting at the first audio block at track playback start.
+- Keep the first complete valid 1-second analysis window eligible to start Auto Low correction.
+- Limit the provisional Auto Low target to +3.0 dB while fewer than six valid analysis windows are available.
+- Once six valid windows are available, use the existing shortage/stability gate to decide whether the full calculated Auto Low target (up to +15.0 dB) is allowed.
+- Keep Auto High startup behavior unchanged.
+- Keep upward correction at 8.0 dB/s and downward correction at 1.0 dB/s.
+- No changes to analysis formulas, normal stability thresholds, Master Strength, signal gate, reset handling, DSP algorithms, presets or serialization formats.
+- Windows Release / x64 build, packaging, SHA-256 verification, installation and the targeted user listening tests were completed. See `TESTING_v1.5.0-dev.2.md`.
+
+## v1.5.0-dev.1 (development / test build)
+
+- Start ATB analysis from the first audio block at track playback start.
+- Allow the first complete valid 1-second analysis window to establish the initial Low / High target.
+- Remove the 1.5-second startup delay and the 10-second introductory +1.5 dB correction cap.
+- Increase upward correction rate from 0.5 to 8.0 dB/s; keep downward rate at 1.0 dB/s.
+- Preserve the six-window stable-history path, target calculations, correction caps, signal gate, seek/reset behavior, 0.18-second transition, presets and save formats.
+- Build and real-machine listening tests are pending.
+
 ## v1.4.0 (formal release)
 
 - Formalize the tested v1.4.0-dev.1 built-in preset category display.

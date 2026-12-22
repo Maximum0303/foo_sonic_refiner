@@ -1,8 +1,8 @@
-# Sonic Refiner v1.4.0 Quick Start
+# Sonic Refiner v1.5.0 Quick Start
 
-> Formal v1.4.0: the built-in preset list now shows `[NORMAL]` for presets 1–11 and `[ADAPTIVE]` for presets 12–19 (Japanese: `[通常]` / `[適応型]`). The drop-down list is wider. Preset names, order, values and DSP processing are unchanged.
+> Latest stable: v1.5.0 stabilizes Auto Low startup. The provisional Auto Low target is limited to +3.0 dB until six valid 1-second analysis windows are available; the existing shortage/stability gate then controls further correction.
 >
-> v1.3.0 added stereo headphone Crossfeed 0–100 (default OFF) and the 19th built-in Adaptive Headphone Natural Imaging preset at **Crossfeed 50**, with ATB ON. New SRP6 / version 11 saves are not readable by v1.2.1.
+> v1.4.0 added [NORMAL] / [ADAPTIVE] category labels to the 19 built-in presets (Japanese: [通常] / [適応型]); this was a UI-only change.
 >
 > v1.2.0 adds **Adaptive Bass Emphasis / 適応型低域強調** and **Adaptive Treble Emphasis / 適応型高域強調**. These are built-in preset additions only; ATB/DSP algorithms and compatibility formats are unchanged.
 
@@ -59,7 +59,7 @@ The display refreshes every 100 ms. Right-click the monitor and choose **How to 
 - **Adaptive Standard**: ATB enabled with full Low / High correction allowance
 - **Adaptive Hall / Arena / Dome / Open Air**: venue-style soundstage and Reverb
 
-Sonic Refiner has 19 built-in presets. `[NORMAL]` identifies presets 1–11 and `[ADAPTIVE]` identifies presets 12–19. `Custom` is a UI state, not a 20th preset.
+Sonic Refiner has 19 built-in presets. `Custom` is a UI state, not a 20th preset.
 
 ### 5. Adjust
 

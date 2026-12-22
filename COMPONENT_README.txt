@@ -1,4 +1,4 @@
-Sonic Refiner v1.4.0
+Sonic Refiner v1.5.0
 Adaptive Audio Enhancement DSP for foobar2000
 
 ============================================================
@@ -9,7 +9,22 @@ Sonic Refiner is a real-time tone and soundstage enhancement DSP for
 foobar2000 2.x on Windows x64.
 
 STABLE RELEASE
-v1.4.0
+v1.5.0
+
+V1.5.0 AUTO LOW STARTUP STABILIZATION
+- Keeps ATB analysis starting at track playback start and allows the first valid 1-second window to begin correction.
+- Caps the provisional Auto Low target at +3.0 dB until six valid analysis windows are available.
+- At six valid windows, the existing shortage/stability gate decides whether the full calculated Auto Low target (up to +15.0 dB) is allowed.
+- Auto High startup behavior is unchanged.
+- Upward correction remains 8.0 dB/s; downward correction remains 1.0 dB/s.
+- Formal release based on the user-validated v1.5.0-dev.2 build.
+
+V1.5.0-DEV.1 FASTER ADAPTIVE TONE BALANCE STARTUP
+- Starts ATB analysis at track playback start and uses the first complete valid 1-second window for the initial target.
+- Removes the 1.5-second startup delay and 10-second introductory +1.5 dB cap.
+- Raises upward correction speed from 0.5 to 8.0 dB/s; downward speed remains 1.0 dB/s.
+- Keeps the normal six-window stability path, correction formulas, caps, reset behavior, presets and save formats unchanged.
+- Development build; real-machine testing is pending.
 
 V1.4.0 BUILT-IN PRESET CATEGORIES
 - Adds [NORMAL] / [ADAPTIVE] prefixes to the 19 built-in preset names.
@@ -20,7 +35,7 @@ V1.4.0 BUILT-IN PRESET CATEGORIES
 - UI-only change: DSP processing and preset serialization formats are unchanged.
 
 PREVIOUS RELEASE
-v1.3.0
+v1.4.0
 
 V1.3.0 HEADPHONE CROSSFEED
 - Adds adjustable stereo Crossfeed 0–100, default 0/OFF.
@@ -71,7 +86,7 @@ V1.0.0 STABLE MILESTONE
 - SRP5, preset_version 10, .srpbackup and legacy readers remain unchanged.
 - Built-in Help / Glossary / Important Notes are confirmed as the v1.0 baseline terminology.
 - Broad real-machine regression validation completed before formalization.
-- Formal package: foo_sonic_refiner_v1.3.0.fb2k-component.
+- Formal package: foo_sonic_refiner_v1.4.0.fb2k-component.
 
 V0.9.2 PRE-V1.0 POLISH
 - Fixed stale user-facing Depth / Clarity descriptions so both 100% maxima are +15.0 dB.
@@ -288,7 +303,7 @@ PRESET COMPATIBILITY
   SONIC_REFINER_PRESET_BACKUP_V1
 
 INSTALLATION
-1. Install foo_sonic_refiner_v1.3.0.fb2k-component generated from this formal source.
+1. Install foo_sonic_refiner_v1.5.0.fb2k-component generated from this formal source.
 2. Restart foobar2000.
 3. Add Sonic Refiner in DSP Manager.
 4. If R128 Real-time Loudness Normalizer is used, place it after Sonic Refiner.
@@ -306,9 +321,24 @@ Sonic Refinerは、foobar2000 2.x（Windows x64）向けの
 リアルタイム音色・音場補正DSPです。
 
 正式安定版
-v1.3.0
+v1.5.0
 
-V1.4.0-DEV.1 内蔵プリセットの分類表示
+V1.5.0 AUTO LOW開始時の安定化
+- 曲開始時からATB解析を行い、最初の有効な1秒分析ウィンドウから補正を開始できる動作を維持。
+- 有効な分析ウィンドウが6回分そろうまでは、Auto Lowの暫定補正目標を最大+3.0 dBに制限。
+- 6回分の分析後は、従来の不足率・安定判定により、算出されたAuto Low補正目標（最大+15.0 dB）を許可するか判断。
+- Auto Highの開始時動作は変更なし。
+- 上昇速度8.0 dB/秒、下降速度1.0 dB/秒を維持。
+- dev.2で実機確認した動作を正式化しています。
+
+V1.5.0-DEV.1 ATB立ち上がりの高速化（開発版）
+- 曲開始と同時にATB解析を開始し、最初の有効な1秒分析ウィンドウから初期補正目標を設定。
+- 開始後1.5秒の待機と、開始後10秒間の補正上限+1.5 dBを撤廃。
+- 補正量の上昇速度を0.5 dB/秒から8.0 dB/秒へ変更。下降速度は1.0 dB/秒を維持。
+- 通常の6ウィンドウ安定判定、補正計算、上限、リセット、プリセット、保存形式は変更しません。
+- 開発版です。実機テストはこれからです。
+
+V1.4.0 内蔵プリセットの分類表示
 - 19種類の内蔵プリセット名に [NORMAL] / [ADAPTIVE] の分類表示を追加。
 - 日本語UIでは [通常] / [適応型] と表示。
 - 既存19種類の名称、順番、設定値、選択対応は変更しません。
@@ -353,7 +383,7 @@ V1.0.0 正式安定版
 - SRP5、preset_version 10、.srpbackup、旧形式readerを維持。
 - 内蔵Help／Glossary／Important Notesをv1.0の正式基準用語として確定。
 - 広範囲の実機回帰確認を完了。
-- 正式パッケージ：foo_sonic_refiner_v1.3.0.fb2k-component。
+- 正式パッケージ：foo_sonic_refiner_v1.4.0.fb2k-component。
 
 V0.9.2 v1.0前の仕上げ
 - 固定Depth / Clarityの説明を100%時最大+15.0 dBへ統一。
@@ -570,7 +600,7 @@ Sonic RefinerのDepth / Clarity / ATBとの役割重複に注意してくださ�
   SONIC_REFINER_PRESET_BACKUP_V1
 
 インストール
-1. この正式ソースから生成したfoo_sonic_refiner_v1.3.0.fb2k-componentをインストールします。
+1. この正式ソースから生成したfoo_sonic_refiner_v1.5.0.fb2k-componentをインストールします。
 2. foobar2000を再起動します。
 3. DSP ManagerへSonic Refinerを追加します。
 4. R128 Real-time Loudness Normalizerを併用する場合は、

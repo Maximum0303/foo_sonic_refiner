@@ -22,4 +22,4 @@ logic, or Monitor behavior.
 Downgrade: v1.3.0-written new settings/backups are NOT readable by v1.2.1.
 Keep foobar2000 profile and v1.2.1 .srpbackup backup.
 
-Formal VS2022 Release/x64 build and in-player smoke test are pending for this source.
+Formal VS2022 Release/x64 build, component installation, in-player smoke test, SHA-256 check, and GitHub release verification completed on 2026-10-18. See TESTING_v1.3.0.md. This FINAL archive changes verification documentation only, not DSP source or package inputs.

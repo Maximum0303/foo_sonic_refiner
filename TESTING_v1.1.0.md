@@ -25,26 +25,35 @@ SDK: SDK-2025-03-07
 
 ## Formal v1.1.0 build / install
 
-- [ ] `build_and_package.cmd` succeeds.
-- [ ] `dist\foo_sonic_refiner_v1.1.0.fb2k-component` is generated.
-- [ ] Component installs successfully.
-- [ ] Preferences → Components shows `1.1.0`.
+Validated on foobar2000 v2.26.1:
+
+- [x] `build_and_package.cmd` succeeded.
+- [x] `dist\foo_sonic_refiner_v1.1.0.fb2k-component` was generated.
+- [x] Component installed successfully.
+- [x] Preferences → Components showed `1.1.0`.
 
 ## Formal v1.1.0 focused regression
 
-- [ ] Right-click menu order remains correct.
-- [ ] ON: Monitor follows foobar2000 minimize/restore.
-- [ ] OFF: Monitor remains visible while foobar2000 is minimized.
-- [ ] OFF: Monitor continues live updates during playback.
-- [ ] Saved ON/OFF state survives restart.
-- [ ] Manually closed Monitor remains closed through minimize/restore.
-- [ ] Always on Top remains independent.
-- [ ] Japanese / English / Automatic (Windows) labels remain correct.
-- [ ] Pause still shows four `—` values and empty meter bars.
-- [ ] Resume returns to live runtime values.
-- [ ] Normal playback has no dropout, noise, click or unexpected level change.
-- [ ] 16 built-in presets remain present.
-- [ ] No unexpected Reverb/tail behavior.
+Validated on foobar2000 v2.26.1:
+
+- [x] Right-click menu order remained correct.
+- [x] The saved Minimize with foobar2000 ON/OFF state was preserved after formal update.
+- [x] ON: Monitor followed foobar2000 minimize/restore.
+- [x] OFF: Monitor remained visible while foobar2000 was minimized.
+- [x] OFF: Monitor continued live updates during playback.
+
+The remaining behavior below was already validated in v1.1.0-dev.1 and the formalization did not change the related implementation:
+
+- [x] Saved ON/OFF state survives restart.
+- [x] Manually closed Monitor remains closed through minimize/restore.
+- [x] Always on Top remains independent.
+- [x] Japanese / English / Automatic (Windows) labels remain correct.
+- [x] Pause / Resume and Monitor updates remain normal.
+- [x] Normal playback has no dropout, noise, click or unexpected level change.
+
+Formal component SHA-256:
+
+`9839d8582a8641c33f97244e19970f3d8be02661c0026eba034ff1f205bcf992`
 
 ## Compatibility
 

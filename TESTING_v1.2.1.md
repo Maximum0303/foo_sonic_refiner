@@ -19,12 +19,25 @@ SDK: SDK-2025-03-07
 
 ## Formal v1.2.1 build / install
 
-- [ ] `build_and_package.cmd` succeeds.
-- [ ] `dist\foo_sonic_refiner_v1.2.1.fb2k-component` is generated.
-- [ ] Component installs successfully.
-- [ ] Preferences → Components shows `1.2.1`.
-- [ ] Processing Monitor position persists across foobar2000 shutdown/restart.
-- [ ] Normal playback remains stable.
+- [x] `build_and_package.cmd` succeeds.
+- [x] `dist\foo_sonic_refiner_v1.2.1.fb2k-component` is generated.
+- [x] Component installs successfully.
+- [x] Preferences → Components shows `1.2.1`.
+- [x] Processing Monitor position persists across foobar2000 shutdown/restart.
+- [x] Normal playback remains stable.
+
+## Formal artifact / release verification
+
+- Formal component SHA-256: `b97d7b81341036b1e94c7496ec70952517d66c7195397f3ad0877501ccf976fc`
+- Build-generated `SHA256SUMS.txt` matches the formal component hash.
+- GitHub `main` release commit: `9fdfd3c2ce9e0fcced7d129585745f6fbe36941e`
+- Release tag `v1.2.1` resolves to the same commit.
+- GitHub release tree: `37c2c49455c4711f41bf4b418aa508d3a9777f39`
+- GitHub Release ID: `414740085`
+- Release is latest, published, non-draft and non-prerelease.
+- Release assets are `foo_sonic_refiner_v1.2.1.fb2k-component` and `SHA256SUMS.txt`.
+- GitHub component asset digest matches the independently verified formal component SHA-256.
+- `SHA256SUMS.txt` GitHub asset digest: `564e7348232666f34bb2d99c807b5a997cf40d23872ec5766e28c034a2224a6c`
 
 ## Compatibility
 

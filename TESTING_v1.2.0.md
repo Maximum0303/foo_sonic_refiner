@@ -49,9 +49,20 @@ Expected unchanged:
 
 ## Formal v1.2.0 build / install
 
-- [ ] `build_and_package.cmd` succeeds.
-- [ ] `dist\foo_sonic_refiner_v1.2.0.fb2k-component` is generated.
-- [ ] Component installs successfully.
-- [ ] Preferences → Components shows `1.2.0`.
-- [ ] Both new presets remain present with the approved values.
-- [ ] Normal playback remains stable.
+- [x] `build_and_package.cmd` succeeds.
+- [x] `dist\foo_sonic_refiner_v1.2.0.fb2k-component` is generated.
+- [x] Component installs successfully.
+- [x] Preferences → Components shows `1.2.0`.
+- [x] Both new presets remain present with the approved values.
+- [x] Normal playback remains stable.
+
+## Formal artifact / release verification
+
+- Formal component SHA-256: `87d432a3d679457f30969c52854d697ea62ad9389e64258bfbd50a2e586e31ad`
+- Build-generated `SHA256SUMS.txt` matches the formal component hash.
+- GitHub `main` release commit: `43925ab77833621a3275dbe27ec2bc5ab63e0fa1`
+- Release tag `v1.2.0` resolves to the same commit.
+- GitHub Release ID: `414606654`
+- Release is published, non-draft and non-prerelease.
+- Release assets are `foo_sonic_refiner_v1.2.0.fb2k-component` and `SHA256SUMS.txt`.
+- GitHub component asset digest matches the independently verified formal component SHA-256.

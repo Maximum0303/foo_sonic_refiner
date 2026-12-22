@@ -119,17 +119,20 @@ constexpr double adaptive_high_tp_severity_full_db = -7.5;
 
 constexpr double adaptive_depth_absolute_maximum_db = 15.0;
 constexpr double adaptive_clarity_absolute_maximum_db = 15.0;
+// Keep the first Auto Low estimates provisional until the normal six-window
+// stability gate is available. This is a target ceiling, not a delayed start.
+constexpr double adaptive_startup_depth_limit_db = 3.0;
 
 constexpr double adaptive_analysis_window_seconds = 1.0;
 constexpr std::size_t adaptive_history_windows = 12;
 constexpr std::size_t adaptive_minimum_valid_windows = 6;
+// The first complete valid analysis window may establish the initial target.
+constexpr std::size_t adaptive_startup_minimum_valid_windows = 1;
 constexpr double adaptive_shortage_increase_fraction = 0.70;
 constexpr double adaptive_shortage_release_fraction = 0.40;
 
-constexpr double adaptive_startup_delay_seconds = 1.5;
-constexpr double adaptive_intro_protection_seconds = 10.0;
-constexpr double adaptive_intro_maximum_boost_db = 1.5;
-constexpr double adaptive_gain_increase_db_per_second = 0.5;
+// Faster upward ATB correction; downward release remains deliberately gentle.
+constexpr double adaptive_gain_increase_db_per_second = 8.0;
 constexpr double adaptive_gain_decrease_db_per_second = 1.0;
 constexpr double adaptive_reset_transition_seconds = 0.18;
 constexpr double adaptive_input_gate_power =
@@ -1391,7 +1394,6 @@ public:
         clear_history_and_window();
         clear_adaptive_diagnostics();
         latest_window_signal_present_ = false;
-        elapsed_since_reset_seconds_ = 0.0;
         fast_reset_seconds_remaining_ = 0.0;
         warm_started_ = false;
 
@@ -1444,8 +1446,6 @@ public:
                 )
                 : 0.0;
             warm_started_ = true;
-            elapsed_since_reset_seconds_ =
-                adaptive_intro_protection_seconds;
 
             if (active_mode_) {
                 current_depth_db_ =
@@ -1512,7 +1512,6 @@ public:
 
         const double elapsed =
             static_cast<double>(frames) / sample_rate_;
-        elapsed_since_reset_seconds_ += elapsed;
 
         if (analysis_requested) {
             analyze_samples(data, frames, channels);
@@ -1572,7 +1571,6 @@ public:
 
         required_depth_db_ = 0.0;
         required_clarity_db_ = 0.0;
-        elapsed_since_reset_seconds_ = 0.0;
         warm_started_ = false;
         fast_reset_seconds_remaining_ =
             adaptive_reset_transition_seconds;
@@ -1622,7 +1620,6 @@ public:
         required_clarity_db_ = 0.0;
         current_depth_db_ = 0.0;
         current_clarity_db_ = 0.0;
-        elapsed_since_reset_seconds_ = 0.0;
         fast_reset_seconds_remaining_ = 0.0;
         warm_started_ = false;
         analysis_pending_after_discontinuity_ = false;
@@ -2081,10 +2078,16 @@ private:
         if (history_count_ <
             adaptive_minimum_valid_windows) {
             if (!warm_started_ &&
-                history_count_ >= 2 &&
-                elapsed_since_reset_seconds_ >=
-                    adaptive_startup_delay_seconds) {
-                required_depth_db_ = low_candidate;
+                history_count_ >=
+                    adaptive_startup_minimum_valid_windows) {
+                // Start Low correction after the first valid window, but
+                // limit its provisional target until six valid windows are
+                // available for the normal shortage/stability decision.
+                required_depth_db_ = (std::min)(
+                    low_candidate,
+                    adaptive_startup_depth_limit_db
+                );
+                // Auto High retains its existing startup behavior.
                 required_clarity_db_ = high_candidate;
             }
         } else {
@@ -2124,19 +2127,10 @@ private:
     }
 
     double desired_depth_gain_db() const noexcept {
-        double limit = (std::min)(
+        const double limit = (std::min)(
             depth_limit_db_,
             adaptive_depth_absolute_maximum_db
         );
-
-        if (elapsed_since_reset_seconds_ <
-            adaptive_intro_protection_seconds &&
-            !warm_started_) {
-            limit = (std::min)(
-                limit,
-                adaptive_intro_maximum_boost_db
-            );
-        }
 
         return (std::min)(
             required_depth_db_,
@@ -2149,19 +2143,10 @@ private:
             return 0.0;
         }
 
-        double limit = (std::min)(
+        const double limit = (std::min)(
             clarity_limit_db_,
             adaptive_clarity_absolute_maximum_db
         );
-
-        if (elapsed_since_reset_seconds_ <
-            adaptive_intro_protection_seconds &&
-            !warm_started_) {
-            limit = (std::min)(
-                limit,
-                adaptive_intro_maximum_boost_db
-            );
-        }
 
         return (std::min)(
             required_clarity_db_,
@@ -2284,7 +2269,6 @@ private:
     double required_clarity_db_ = 0.0;
     double current_depth_db_ = 0.0;
     double current_clarity_db_ = 0.0;
-    double elapsed_since_reset_seconds_ = 0.0;
     double fast_reset_seconds_remaining_ = 0.0;
 };
 

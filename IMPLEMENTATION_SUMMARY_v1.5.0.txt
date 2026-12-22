@@ -1,0 +1,31 @@
+Sonic Refiner v1.5.0 — Implementation Summary
+
+Scope
+- Formalize the user-validated v1.5.0-dev.2 Auto Low startup stabilization as v1.5.0.
+
+Code changes carried into the release
+- Added adaptive_startup_depth_limit_db = 3.0.
+- Before six valid analysis windows are available, cap the provisional Auto Low target at min(low_candidate, 3.0 dB).
+- At six valid windows, retain the existing shortage/stability gate and allow the normal calculated Auto Low target when its existing increase condition is met.
+- Keep the first valid 1-second analysis window eligible to establish a provisional target.
+
+Explicitly unchanged
+- Auto High startup and correction target behavior.
+- Analysis window length: 1.0 second.
+- Normal history size: 12 windows.
+- Normal minimum stable history: 6 valid windows.
+- Existing shortage increase/release fractions: 0.70 / 0.40.
+- Auto Low absolute maximum: +15.0 dB.
+- Upward/downward correction rates: 8.0 / 1.0 dB/s.
+- Master Strength, signal gate, reset/seek/track-change behavior and 0.18-second transition.
+- Built-in preset values, DSP preset version, user-preset format and .srpbackup compatibility.
+
+Validation status
+- The v1.5.0-dev.2 Release / x64 build, package, SHA-256 verification and foobar2000 installation were completed by the user.
+- The user confirmed the targeted Auto Low startup improvement, persistent low-frequency correction after the six-window gate, Auto High behavior and ATB OFF behavior.
+- Formal v1.5.0 Release / x64 build and package completed successfully on 2026-12-23 JST.
+- Formal component installed successfully; foobar2000 Preferences → Components reported version 1.5.0.
+- The user completed an approximately 30-second playback smoke test with an ATB-enabled preset and confirmed normal playback (`再生OK`).
+- Formal component SHA-256, independently calculated with PowerShell Get-FileHash and matching dist/SHA256SUMS.txt:
+  3758136e61edc1dd75f4b03ac9656c26810ae472023fdc94a3567a3c0b1c11c2
+- Full regression of every DSP/UI feature was not performed; see TESTING_v1.5.0.md for the exact scope.
