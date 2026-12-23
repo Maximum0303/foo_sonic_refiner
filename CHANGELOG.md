@@ -1,3 +1,50 @@
+## v1.6.0 (formal release)
+
+- Formalizes the user-tested v1.6.0 development series: staged Auto Low / Auto High startup correction, normal-playback target stabilization, and consistent Settings / Preset Manager version titles.
+- Auto Low and Auto High start from 0 dB and can add up to +4.0 dB per valid 1-second startup analysis window when the existing shortage condition is met.
+- After the six-window gate, each band independently uses the median of its latest three candidate correction values.
+- Requires two consecutive valid low-shortage windows before releasing a target to 0 dB; the 0.40-0.70 hysteresis band holds the current target.
+- Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
+- Corrects Settings and Preset Manager titles to identify v1.6.0.
+- Preserves the 19 built-in presets, DSP preset version 11, SRP6, legacy readers, `.srpbackup` V1 outer header, and unrelated DSP behavior.
+- Formal Windows Release / x64 build, independent SHA-256 verification, foobar2000 installation, version/title checks and playback smoke test completed successfully.
+- Formal component SHA-256: `dcc0d41628ee027760fc733d06f89d472715877dadf06b800d9de512af4ab164`.
+
+---
+
+## v1.6.0-dev.4 (pre-release validation build)
+
+- Corrected Settings and Preset Manager runtime title strings and resource captions.
+- Updated component identity and package artifact name for the development build.
+- No DSP processing or preset compatibility behavior changed from dev.3.
+- User confirmed build, SHA-256, installation, both window titles and short playback smoke test.
+
+---
+
+## v1.6.0-dev.3 (development / test build)
+
+- Stabilize normal mid-track Auto Low and Auto High target updates independently.
+- Use the median of the latest three candidate correction values for each band to reduce isolated candidate spikes.
+- Require two consecutive valid 1-second analysis windows below the existing 0.40 shortage-release threshold before clearing a target to 0 dB.
+- Preserve the existing 0.40–0.70 hysteresis band; it holds the current target and interrupts a release sequence.
+- Keep v1.6.0-dev.2 staged additive startup correction unchanged, including +4.0 dB per valid startup window and the six-window transition to normal operation.
+- Keep the existing 1.0-second analysis window, 12-window history, shortage thresholds, 8.0 / 1.0 dB/s actual gain rates, frequency bands, presets and serialization formats unchanged.
+- Development build; Windows build and real-machine listening tests are pending.
+
+---
+
+## v1.6.0-dev.2 (development / test build)
+
+- Replace the one-shot startup correction target with staged additive target growth for both Auto Low and Auto High.
+- Start at 0 dB and add at most 4.0 dB per valid 1-second analysis window when the existing shortage-increase threshold is met.
+- Cap each accumulated target at the latest candidate and the existing +15.0 dB absolute limit.
+- Keep actual correction movement at 8.0 dB/s upward and 1.0 dB/s downward.
+- Preserve the six-window normal stability gate and the normal mid-track correction logic.
+- No preset values, DSP serialization formats, backup compatibility or other DSP algorithms are changed.
+- Windows Release / x64 build, component SHA-256 verification and foobar2000 installation were completed by the user. Focused listening improved startup behavior; same-track Auto High target fluctuation was then reported and is addressed experimentally in dev.3.
+
+---
+
 ## [1.5.0] - 2026-12-23
 
 ### Changed

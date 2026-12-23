@@ -1,0 +1,38 @@
+Sonic Refiner v1.6.0-dev.3 — Implementation Summary
+
+Purpose
+-------
+Reduce audible Auto Low / Auto High correction-target fluctuation during
+normal mid-track playback, especially when both bands appear to move together.
+
+Implementation
+--------------
+- Added source/adaptive_target_stability.h.
+- After the existing six-valid-window gate, each band stores the latest three
+  candidate correction values and uses their median when the shortage-increase
+  threshold is met.
+- A target is released to 0 dB only after two consecutive valid 1-second
+  analysis windows fall below the existing 0.40 shortage-release threshold.
+- The existing 0.40–0.70 hysteresis band holds the current target and resets
+  the consecutive-release counter.
+- Auto Low and Auto High have independent stabilizer instances and histories.
+- The stabilizer state resets with the existing analysis-history reset path.
+
+Preserved
+---------
+- v1.6.0-dev.2 staged additive startup correction is unchanged.
+- 1-second analysis windows, 12-window history, six-window gate, frequency
+  bands, analysis formulas, 0.70 / 0.40 thresholds and gain slew rates remain.
+- Actual gain slew remains 8.0 dB/s upward and 1.0 dB/s downward.
+- Presets, DSP serialization, SRP6, .srpbackup compatibility and other DSP
+  processing are unchanged.
+
+Tests
+-----
+- C++17 helper test covers 3-candidate median behavior, isolated candidate
+  spikes, two-window release confirmation, interrupted release sequences,
+  hysteresis behavior, independent Low / High state, bounds and reset.
+- Existing startup accumulation test also passes unchanged.
+- Windows build and real-machine listening tests are pending.
+
+This is a development/test build, not a formal release.

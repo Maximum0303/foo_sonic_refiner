@@ -1,6 +1,7 @@
-# Sonic Refiner v1.5.0 Quick Start
+# Sonic Refiner v1.6.0 Quick Start
 
-> Latest stable: v1.5.0 stabilizes Auto Low startup. The provisional Auto Low target is limited to +3.0 dB until six valid 1-second analysis windows are available; the existing shortage/stability gate then controls further correction.
+> Current formal release: v1.6.0. It includes the user-tested Auto Low / Auto High startup and target-stability improvements, plus corrected settings and Preset Manager version titles.
+> The staged additive startup correction from dev.2 remains: during startup, a confirmed shortage adds up to 4.0 dB to the target per valid 1-second analysis window. After six valid windows, each band uses a three-candidate median and requires two consecutive low-shortage windows before releasing its target. Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
 >
 > v1.4.0 added [NORMAL] / [ADAPTIVE] category labels to the 19 built-in presets (Japanese: [通常] / [適応型]); this was a UI-only change.
 >
@@ -92,6 +93,8 @@ Auto Headroom Protection is lightweight protection, not a True Peak limiter. Fin
 ---
 
 ## 日本語
+
+> 正式版はv1.6.0です。Auto Low / Auto Highの起動時補正と通常再生中の補正目標の安定化を含み、設定画面とプリセットマネージャーのタイトル表示も統一しています。
 
 ### 1. DSPを追加
 

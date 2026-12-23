@@ -1,0 +1,44 @@
+Sonic Refiner v1.6.0 — Implementation Summary
+
+Release scope
+-------------
+Formalize the validated v1.6.0 development series.
+
+Adaptive Tone Balance
+---------------------
+- Staged additive startup correction for Auto Low and Auto High, starting at
+  0 dB and adding up to 4.0 dB per valid 1-second window when shortage is
+  confirmed.
+- After the six-window gate, each band independently uses the median of its
+  latest three candidate values.
+- Two consecutive valid low-shortage windows are required before a target is
+  released to 0 dB. The 0.40-0.70 hysteresis band holds the current target.
+- Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
+
+UI identity
+-----------
+- Settings title: Sonic Refiner - 1.6.0
+- Preset Manager title: Sonic Refiner - Preset Manager - 1.6.0
+- Resource captions and runtime titles agree.
+
+Preserved
+---------
+- 19 built-in preset values and selection mapping.
+- DSP preset version 11, SRP6, older readers and .srpbackup V1 outer header.
+- Analysis bands/formulas, Master Strength, input gate, warm-start, reset
+  behavior, 0.18-second reset transition and all unrelated DSP features.
+
+Validation record
+-----------------
+- dev.2: user built, verified, installed and auditioned staged startup.
+- dev.3: user built, verified, installed and auditioned target stabilization;
+  reduced oscillation was reported. Major playback controls were exercised.
+- dev.4: user built and independently verified SHA-256; installed it;
+  confirmed both window titles; completed a short playback smoke test without
+  reported issues.
+- Formal v1.6.0: Windows Release / x64 build succeeded; build SHA and
+  independent PowerShell SHA-256 matched. Component SHA-256:
+  dcc0d41628ee027760fc733d06f89d472715877dadf06b800d9de512af4ab164
+- Formal component installed; Components, Settings title and Preset Manager
+  title all confirmed `1.6.0`. User completed a playback smoke test and
+  reported no issues.

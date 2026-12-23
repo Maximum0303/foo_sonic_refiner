@@ -1,4 +1,4 @@
-Sonic Refiner v1.5.0
+Sonic Refiner v1.6.0 (formal release)
 Adaptive Audio Enhancement DSP for foobar2000
 
 ============================================================
@@ -8,7 +8,31 @@ ENGLISH
 Sonic Refiner is a real-time tone and soundstage enhancement DSP for
 foobar2000 2.x on Windows x64.
 
-STABLE RELEASE
+FORMAL RELEASE
+v1.6.0
+
+V1.6.0 ADAPTIVE TONE BALANCE STABILITY AND UI CONSISTENCY
+- Uses staged additive startup correction for Auto Low and Auto High: up to +4.0 dB per valid 1-second analysis window when a shortage is confirmed.
+- After the six-window gate, independently uses the median of each band's latest three candidate correction values.
+- Requires two consecutive valid low-shortage windows before releasing a correction target to 0 dB; the 0.40-0.70 hysteresis band holds the target.
+- Keeps actual correction movement at 8.0 dB/s upward and 1.0 dB/s downward.
+- Corrects the Settings and Preset Manager title bars to display v1.6.0.
+- Preserves DSP preset version 11, SRP6, older readers and .srpbackup compatibility.
+
+V1.6.0-DEV.3 AUTO LOW / AUTO HIGH TARGET STABILIZATION
+- After the six-window gate, each band uses the median of its latest three candidate correction values.
+- A target is released to 0 dB only after two consecutive valid 1-second windows fall below the existing 0.40 shortage-release threshold.
+- The 0.40-0.70 hysteresis band holds the target and interrupts a release sequence.
+- Auto Low and Auto High maintain independent candidate histories and release counters.
+- The dev.2 staged additive startup correction remains unchanged: up to +4.0 dB per valid 1-second startup window.
+- Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
+- User installed and listened to dev.3; stability improvements were reported across multiple tracks and playback controls.
+
+V1.6.0-DEV.2 STAGED ADDITIVE ATB STARTUP
+- Auto Low and Auto High start from 0 dB and add at most 4.0 dB per valid 1-second analysis window when a shortage is confirmed.
+- The accumulated target never exceeds the latest candidate or the existing +15.0 dB absolute limit.
+
+PREVIOUS RELEASE
 v1.5.0
 
 V1.5.0 AUTO LOW STARTUP STABILIZATION
@@ -303,7 +327,7 @@ PRESET COMPATIBILITY
   SONIC_REFINER_PRESET_BACKUP_V1
 
 INSTALLATION
-1. Install foo_sonic_refiner_v1.5.0.fb2k-component generated from this formal source.
+1. Install foo_sonic_refiner_v1.6.0.fb2k-component generated from this formal source.
 2. Restart foobar2000.
 3. Add Sonic Refiner in DSP Manager.
 4. If R128 Real-time Loudness Normalizer is used, place it after Sonic Refiner.
@@ -321,6 +345,30 @@ Sonic Refinerは、foobar2000 2.x（Windows x64）向けの
 リアルタイム音色・音場補正DSPです。
 
 正式安定版
+v1.6.0
+
+V1.6.0 適応型音色補正の安定化と表示統一
+- Auto Low / Auto Highは、起動時に不足が確認された有効な1秒分析ごとに最大+4.0 dBずつ補正目標を加算。
+- 6有効窓の安定判定後は、低域・高域それぞれ直近3候補値の中央値を使用。
+- 不足率0.40未満が有効な1秒分析で2回連続するまで補正目標を解除せず、0.40～0.70では現在の目標を保持。
+- 実際の補正上昇8.0 dB/秒、下降1.0 dB/秒を維持。
+- 設定画面とプリセットマネージャーのタイトルをv1.6.0に統一。
+- DSP preset version 11、SRP6、旧形式の読み込み、.srpbackup互換性を維持。
+
+V1.6.0-DEV.3 AUTO LOW / AUTO HIGHの補正目標安定化
+- 6有効窓の安定判定後、低域・高域それぞれ直近3回分の補正候補値の中央値を使用。
+- 不足率0.40未満が連続する有効な1秒分析窓で2回確認されるまで、補正目標を0 dBに戻しません。
+- 0.40～0.70のヒステリシス領域では現在の目標を保持し、解除判定の連続回数をリセット。
+- Auto LowとAuto Highの候補履歴・解除判定は独立。
+- dev.2の起動時段階加算（有効な1秒分析ごとに最大+4.0 dB）は維持。
+- 実際の補正上昇8.0 dB/秒、下降1.0 dB/秒は維持。
+- dev.3はWindows Release / x64でビルド・導入済み。複数曲での試聴、シーク、曲変更、一時停止・再開、ATB OFF、A/B比較、バックアップ・復元で大きな問題は報告されていません。
+
+V1.6.0-DEV.2 ATB起動時の段階的な足し算方式
+- Auto LowとAuto Highの両方を0 dBから開始し、不足が確認された有効な1秒分析ごとに最大+4.0 dBずつ補正目標を加算。
+- 最新の必要補正量と既存の絶対上限+15.0 dBを超えません。
+- 実際の補正上昇8.0 dB/秒、下降1.0 dB/秒は維持。
+以前の正式版
 v1.5.0
 
 V1.5.0 AUTO LOW開始時の安定化
@@ -600,7 +648,7 @@ Sonic RefinerのDepth / Clarity / ATBとの役割重複に注意してくださ�
   SONIC_REFINER_PRESET_BACKUP_V1
 
 インストール
-1. この正式ソースから生成したfoo_sonic_refiner_v1.5.0.fb2k-componentをインストールします。
+1. この正式ソースから生成したfoo_sonic_refiner_v1.6.0.fb2k-componentをインストールします。
 2. foobar2000を再起動します。
 3. DSP ManagerへSonic Refinerを追加します。
 4. R128 Real-time Loudness Normalizerを併用する場合は、

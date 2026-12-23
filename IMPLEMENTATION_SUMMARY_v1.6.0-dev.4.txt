@@ -1,0 +1,34 @@
+Sonic Refiner v1.6.0-dev.4 — Implementation Summary
+
+Purpose
+-------
+Correct the stale v1.4.0 version text displayed in the settings dialog and
+Preset Manager title bars.
+
+Changes
+-------
+- Updated the settings dialog runtime title string in
+  source/sonic_refiner_dsp.cpp to v1.6.0-dev.4.
+- Updated the Preset Manager runtime title string in
+  source/sonic_refiner_dsp.cpp to v1.6.0-dev.4.
+- Aligned the resource CAPTION strings in source/foo_sonic_refiner.rc.
+- Updated component identity and package artifact names to v1.6.0-dev.4.
+
+Preserved
+---------
+- All user-tested v1.6.0-dev.3 DSP and ATB behavior.
+- Auto Low / Auto High analysis, candidate median stabilization, release
+  confirmation, startup accumulation, gain slew rates and frequency bands.
+- Built-in and user presets, DSP serialization, SRP6 and .srpbackup behavior.
+
+Tests
+-----
+- C++17 ATB target stability helper test passed with warnings-as-errors and
+  AddressSanitizer / UndefinedBehaviorSanitizer.
+- C++17 startup accumulation helper test passed with the same compiler flags.
+- Static checks confirm both runtime title strings and resource captions
+  identify v1.6.0-dev.4 and no runtime dialog title retains v1.4.0.
+- Visual Studio project and filters XML parsed successfully.
+- Windows Release / x64 build and installation remain pending.
+
+This is a UI-only development / maintenance build, not a formal release.

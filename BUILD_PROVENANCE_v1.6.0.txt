@@ -1,0 +1,20 @@
+Sonic Refiner v1.6.0 — Build Provenance
+
+Formal component: foo_sonic_refiner_v1.6.0.fb2k-component
+Component SHA-256: dcc0d41628ee027760fc733d06f89d472715877dadf06b800d9de512af4ab164
+
+The component was built by the user on Windows using Release / x64 from the
+corrected v1.6.0 source package:
+  foo_sonic_refiner_v1.6.0_source_corrected.zip
+  SHA-256: 99ac44a8a9a64c3c991878ec84953d09540ffd5fac19c9bca56724f186f51795
+
+The build-output SHA-256 was independently checked with PowerShell
+Get-FileHash -Algorithm SHA256 and matched exactly. The formal component was
+installed in foobar2000; Components reported 1.6.0; both Settings and Preset
+Manager titles showed 1.6.0; a playback smoke test was completed without
+reported issues.
+
+The source archive accompanying the release includes final documentation
+updates to the test record, implementation summary, release notes and
+changelog. No C++ source, Visual Studio project, resource, or build-script
+changes were made after the component build.

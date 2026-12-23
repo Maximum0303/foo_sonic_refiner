@@ -1,6 +1,8 @@
 #include "../stdafx.h"
 #include "sonic_refiner_dsp.h"
 #include "biquad.h"
+#include "adaptive_startup_target.h"
+#include "adaptive_target_stability.h"
 #include <iomanip>
 #include <functional>
 #include <utility>
@@ -119,15 +121,14 @@ constexpr double adaptive_high_tp_severity_full_db = -7.5;
 
 constexpr double adaptive_depth_absolute_maximum_db = 15.0;
 constexpr double adaptive_clarity_absolute_maximum_db = 15.0;
-// Keep the first Auto Low estimates provisional until the normal six-window
-// stability gate is available. This is a target ceiling, not a delayed start.
-constexpr double adaptive_startup_depth_limit_db = 3.0;
-
 constexpr double adaptive_analysis_window_seconds = 1.0;
 constexpr std::size_t adaptive_history_windows = 12;
 constexpr std::size_t adaptive_minimum_valid_windows = 6;
-// The first complete valid analysis window may establish the initial target.
-constexpr std::size_t adaptive_startup_minimum_valid_windows = 1;
+// During startup, add correction only as successive valid windows confirm a
+// shortage. At 4.0 dB per 1-second window, a sustained +15 dB requirement can
+// be reached by the fourth valid window without applying the full first-window
+// estimate immediately. The actual gain slew remains independently limited.
+constexpr double adaptive_startup_target_rise_db_per_second = 4.0;
 constexpr double adaptive_shortage_increase_fraction = 0.70;
 constexpr double adaptive_shortage_release_fraction = 0.40;
 
@@ -1722,6 +1723,8 @@ private:
 
     void clear_history_and_window() noexcept {
         history_count_ = 0;
+        low_target_stability_.reset();
+        high_target_stability_.reset();
         window_frames_ = 0;
         window_raw_power_sum_ = 0.0;
         window_low_power_sum_ = 0.0;
@@ -2077,36 +2080,66 @@ private:
 
         if (history_count_ <
             adaptive_minimum_valid_windows) {
-            if (!warm_started_ &&
-                history_count_ >=
-                    adaptive_startup_minimum_valid_windows) {
-                // Start Low correction after the first valid window, but
-                // limit its provisional target until six valid windows are
-                // available for the normal shortage/stability decision.
-                required_depth_db_ = (std::min)(
-                    low_candidate,
-                    adaptive_startup_depth_limit_db
-                );
-                // Auto High retains its existing startup behavior.
-                required_clarity_db_ = high_candidate;
+            if (!warm_started_) {
+                // Startup uses additive target growth for both bands. Each
+                // valid 1-second window can add at most 4 dB, and only while
+                // the existing shortage-increase threshold is met. A lower
+                // newly estimated candidate can pull the target down, while
+                // the actual DSP gain still releases at its normal 1 dB/s.
+                const double startup_maximum_increment =
+                    adaptive_startup_target_rise_db_per_second *
+                    adaptive_analysis_window_seconds;
+
+                required_depth_db_ =
+                    sonic_refiner::detail::update_adaptive_startup_target(
+                        required_depth_db_,
+                        low_candidate,
+                        low_fraction,
+                        adaptive_depth_absolute_maximum_db,
+                        adaptive_shortage_increase_fraction,
+                        adaptive_shortage_release_fraction,
+                        startup_maximum_increment
+                    );
+
+                required_clarity_db_ = high_enabled_
+                    ? sonic_refiner::detail::update_adaptive_startup_target(
+                        required_clarity_db_,
+                        high_candidate,
+                        high_fraction,
+                        adaptive_clarity_absolute_maximum_db,
+                        adaptive_shortage_increase_fraction,
+                        adaptive_shortage_release_fraction,
+                        startup_maximum_increment
+                    )
+                    : 0.0;
             }
         } else {
-            if (low_fraction >=
-                adaptive_shortage_increase_fraction) {
-                required_depth_db_ = low_candidate;
-            } else if (low_fraction <
-                adaptive_shortage_release_fraction) {
-                required_depth_db_ = 0.0;
-            }
+            // Stabilize normal mid-track targets independently for each band:
+            // use the median of the latest three candidate values and require
+            // two consecutive low-shortage windows before releasing to 0 dB.
+            // The staged additive startup path above remains unchanged.
+            required_depth_db_ =
+                low_target_stability_.update(
+                    required_depth_db_,
+                    low_candidate,
+                    low_fraction,
+                    adaptive_depth_absolute_maximum_db,
+                    adaptive_shortage_increase_fraction,
+                    adaptive_shortage_release_fraction
+                );
 
             if (!high_enabled_) {
                 required_clarity_db_ = 0.0;
-            } else if (high_fraction >=
-                adaptive_shortage_increase_fraction) {
-                required_clarity_db_ = high_candidate;
-            } else if (high_fraction <
-                adaptive_shortage_release_fraction) {
-                required_clarity_db_ = 0.0;
+            } else {
+                required_clarity_db_ =
+                    high_target_stability_.update(
+                        required_clarity_db_,
+                        high_candidate,
+                        high_fraction,
+                        adaptive_clarity_absolute_maximum_db,
+                        adaptive_shortage_increase_fraction,
+                        adaptive_shortage_release_fraction
+                    );
             }
 
             warm_started_ = false;
@@ -2264,6 +2297,11 @@ private:
     double window_body_power_sum_ = 0.0;
     double window_core_power_sum_ = 0.0;
     double window_high_power_sum_ = 0.0;
+
+    sonic_refiner::detail::adaptive_target_stabilizer
+        low_target_stability_{};
+    sonic_refiner::detail::adaptive_target_stabilizer
+        high_target_stability_{};
 
     double required_depth_db_ = 0.0;
     double required_clarity_db_ = 0.0;
@@ -7650,7 +7688,7 @@ private:
     void apply_language() {
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - Preset Manager - 1.4.0"
+            L"Sonic Refiner - Preset Manager - 1.6.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -10143,7 +10181,7 @@ private:
 
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - 1.4.0"
+            L"Sonic Refiner - 1.6.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,

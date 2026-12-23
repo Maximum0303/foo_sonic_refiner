@@ -1,0 +1,28 @@
+Sonic Refiner v1.6.0-dev.2 — Implementation Summary
+
+Scope
+- Replace the one-shot first-window startup target with a staged additive target for both Auto Low and Auto High.
+
+Startup correction behavior
+- Begin from 0 dB after track/reset startup; no fixed 5-second wait is introduced.
+- For each valid 1.0-second analysis window before the normal six-window stability gate, add at most 4.0 dB to the correction target when the existing shortage-increase threshold (0.70) is met.
+- The accumulated target never exceeds the latest calculated candidate or the existing +15.0 dB absolute limit.
+- If the shortage fraction falls below the existing release threshold (0.40), clear the startup target. In the hysteresis band, do not add more and clamp the target if the latest candidate is lower.
+- Apply the same startup accumulation logic to Auto Low and Auto High.
+- Retain actual correction gain slew at 8.0 dB/s upward and 1.0 dB/s downward.
+- With continuous valid input and a persistent +15 dB candidate, the startup target progresses +4 / +8 / +12 / +15 dB over the first four valid windows; the actual gain follows at the existing 8.0 dB/s limit.
+
+Preserved
+- Existing analysis formulas, 1.0-second analysis window, 12-window history and six-window normal stability gate.
+- Existing shortage thresholds 0.70 / 0.40, Master Strength, input signal gate, warm-start behavior, seek / track-change reset and 0.18-second reset transition.
+- Mid-track normal target logic after six valid windows.
+- Auto Low / Auto High absolute correction limits (+15.0 dB).
+- All built-in preset values, DSP preset_version 11, SRP6, .srpbackup V1 outer header and legacy readers.
+- All other DSP algorithms, UI behavior and Processing Monitor behavior.
+
+Validation status
+- The startup-target helper is isolated in `source/adaptive_startup_target.h` and is called by both Auto Low and Auto High.
+- The standalone C++17 harness compiles and passes with `g++ -std=c++17 -Wall -Wextra -pedantic`.
+- The harness confirms +4 / +8 / +12 / +15 dB progression for a persistent +15 dB candidate, candidate clamping, release behavior and hysteresis behavior.
+- The six-window normal target branch was preserved unchanged in the source diff.
+- Windows Release / x64 build, component SHA-256, installation and real-machine listening tests remain pending until the user builds this development package.

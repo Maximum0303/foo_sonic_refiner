@@ -1,17 +1,20 @@
-Sonic Refiner v1.5.0 — Formal Release Source / 正式版ソース
+Sonic Refiner v1.6.0 — Formal Release Source / 正式版ソース
 
 ENGLISH
 
-This is the formal v1.5.0 source build package, based on the user-validated
-v1.5.0-dev.2 implementation. The formal release keeps immediate ATB analysis
-and first-window correction, while limiting the provisional Auto Low target
-to +3.0 dB until six valid 1-second analysis windows are available. After that,
-the existing shortage/stability gate controls whether the normal calculated
-target (up to +15.0 dB) is allowed.
+This is the complete source package for the Sonic Refiner v1.6.0 formal release.
+It is based on the user-tested v1.6.0-dev.4 source and changes release identity
+and current documentation only. The DSP implementation is carried forward
+without modification from the tested development series.
 
-Auto High startup behavior, upward / downward correction rates (8.0 / 1.0 dB/s),
-analysis formulas, preset values, serialization formats and backup compatibility
-remain unchanged.
+Adaptive Tone Balance behavior:
+- During startup, a confirmed shortage can add up to 4.0 dB to the target per
+  valid 1-second analysis window.
+- After the six-window gate, Auto Low and Auto High independently use the
+  median of their latest three candidate values.
+- A target is released to 0 dB only after two consecutive valid low-shortage
+  windows; the 0.40-0.70 hysteresis band holds the current target.
+- Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
 
 Build environment:
 - Visual Studio 2022 Build Tools, MSVC v143, Windows 11 SDK
@@ -21,23 +24,27 @@ Build environment:
 
 From this folder, run build_and_package.cmd.
 Expected output:
-- dist\foo_sonic_refiner_v1.5.0.fb2k-component
+- dist\foo_sonic_refiner_v1.6.0.fb2k-component
 - dist\SHA256SUMS.txt
 
-This is the formal release source build input. Build and verify the component
-before publishing the GitHub release.
+The component is built locally from this source package. Verify the SHA-256
+with PowerShell Get-FileHash before installation.
 
 ------------------------------------------------------------
 
 日本語
 
-このZIPは、実機検証済みのv1.5.0-dev.2を基にした、正式版v1.5.0のビルド用ソースです。
-曲開始直後からATB解析を開始し、最初の有効な1秒分析ウィンドウから補正を開始できる動作を維持しながら、
-有効な1秒分析ウィンドウが6回分そろうまではAuto Lowの暫定補正目標を最大+3.0 dBに制限します。
-その後は従来の不足率・安定判定により、通常の補正目標（最大+15.0 dB）を許可するか判断します。
+このZIPは、Sonic Refiner v1.6.0正式版の完全なソースパッケージです。
+ユーザー実機で確認したv1.6.0-dev.4のソースを基準とし、正式版の識別情報と
+現行ドキュメントを更新しています。DSP実装は検証済みの開発版系列から変更せず
+引き継いでいます。
 
-Auto Highの開始時動作、補正上昇／下降速度（8.0／1.0 dB/秒）、分析式、プリセット値、
-保存形式、バックアップ互換性は変更していません。
+適応型音色補正の動作：
+- 起動時は、不足が確認された有効な1秒分析ごとに最大+4.0 dBずつ補正目標を加算。
+- 6有効窓の安定判定後、Auto Low / Auto Highそれぞれ直近3候補値の中央値を使用。
+- 不足率0.40未満が有効な1秒分析で2回連続するまで補正目標を解除せず、
+  0.40～0.70の範囲では現在の目標を保持。
+- 実際の補正上昇8.0 dB/秒、下降1.0 dB/秒を維持。
 
 ビルド環境：
 - Visual Studio 2022 Build Tools、MSVC v143、Windows 11 SDK
@@ -45,9 +52,9 @@ Auto Highの開始時動作、補正上昇／下降速度（8.0／1.0 dB/秒）�
 - foobar2000 SDK 2025-03-07
 - WTL：F:\foobar2000-dev\WTL\Include
 
-このフォルダーで build_and_package.cmd を実行してください。
+build_and_package.cmdを実行してください。
 出力先：
-- dist\foo_sonic_refiner_v1.5.0.fb2k-component
+- dist\foo_sonic_refiner_v1.6.0.fb2k-component
 - dist\SHA256SUMS.txt
 
-これは正式版ビルド用ソースです。GitHub公開前にコンポーネントをビルドし、整合性を確認してください。
+インストール前にPowerShellのGet-FileHashでSHA-256を照合してください。

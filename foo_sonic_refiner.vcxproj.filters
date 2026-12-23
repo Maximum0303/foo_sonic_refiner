@@ -31,6 +31,12 @@
     <ClInclude Include="source\biquad.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="source\adaptive_startup_target.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\adaptive_target_stability.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="source\resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
