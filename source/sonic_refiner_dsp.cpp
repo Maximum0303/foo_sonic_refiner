@@ -3,11 +3,13 @@
 #include "biquad.h"
 #include "adaptive_startup_target.h"
 #include "adaptive_target_stability.h"
+#include "adaptive_boost_gain.h"
 #include <iomanip>
 #include <functional>
 #include <utility>
 #include <cstdio>
 #include <cwchar>
+#include <cstdlib>
 
 #ifdef _WIN32
 #include <helpers/DarkMode.h>
@@ -153,6 +155,17 @@ std::atomic<int> g_adaptive_runtime_state{
 };
 std::atomic<int> g_adaptive_runtime_depth_tenths_db{0};
 std::atomic<int> g_adaptive_runtime_clarity_tenths_db{0};
+
+// Global Adaptive Tone Balance additive boosts. These are intentionally
+// independent of DSP presets and are persisted by dedicated cfg_string values.
+constexpr int adaptive_boost_default_tenths_db = 20;
+constexpr int adaptive_boost_maximum_tenths_db = 60;
+std::atomic<int> g_adaptive_bass_boost_tenths_db{
+    adaptive_boost_default_tenths_db
+};
+std::atomic<int> g_adaptive_treble_boost_tenths_db{
+    adaptive_boost_default_tenths_db
+};
 
 // v0.9.0-dev.1: runtime-only values for the independent Processing Monitor.
 // These values are deliberately kept outside presets/config serialization.
@@ -2160,15 +2173,15 @@ private:
     }
 
     double desired_depth_gain_db() const noexcept {
-        const double limit = (std::min)(
-            depth_limit_db_,
-            adaptive_depth_absolute_maximum_db
-        );
-
-        return (std::min)(
+        return sonic_refiner::detail::adaptive_boost_gain_db(
             required_depth_db_,
-            limit
-        ) * master_factor_;
+            depth_limit_db_,
+            g_adaptive_bass_boost_tenths_db.load(
+                std::memory_order_relaxed
+            ),
+            adaptive_depth_absolute_maximum_db,
+            master_factor_
+        );
     }
 
     double desired_clarity_gain_db() const noexcept {
@@ -2176,15 +2189,15 @@ private:
             return 0.0;
         }
 
-        const double limit = (std::min)(
-            clarity_limit_db_,
-            adaptive_clarity_absolute_maximum_db
-        );
-
-        return (std::min)(
+        return sonic_refiner::detail::adaptive_boost_gain_db(
             required_clarity_db_,
-            limit
-        ) * master_factor_;
+            clarity_limit_db_,
+            g_adaptive_treble_boost_tenths_db.load(
+                std::memory_order_relaxed
+            ),
+            adaptive_clarity_absolute_maximum_db,
+            master_factor_
+        );
     }
 
     static double move_toward(
@@ -4948,6 +4961,109 @@ constexpr t_size maximum_preset_name_characters = 40;
 
 cfg_string g_user_presets(guid_user_presets, "");
 
+constexpr GUID guid_adaptive_bass_boost_amount = {
+    0x84d9c0e1, 0x7a42, 0x4b63,
+    { 0x91, 0x2f, 0x38, 0x74, 0xa1, 0xd5, 0x6c, 0x20 }
+};
+constexpr GUID guid_adaptive_treble_boost_amount = {
+    0x84d9c0e2, 0x7a42, 0x4b63,
+    { 0x91, 0x2f, 0x38, 0x74, 0xa1, 0xd5, 0x6c, 0x20 }
+};
+
+cfg_string g_adaptive_bass_boost_amount(
+    guid_adaptive_bass_boost_amount,
+    "20"
+);
+cfg_string g_adaptive_treble_boost_amount(
+    guid_adaptive_treble_boost_amount,
+    "20"
+);
+
+int parse_adaptive_boost_amount(const char* serialized) noexcept {
+    if (serialized == nullptr || *serialized == '\0') {
+        return adaptive_boost_default_tenths_db;
+    }
+
+    char* end = nullptr;
+    const long parsed = std::strtol(serialized, &end, 10);
+    if (end == serialized || *end != '\0') {
+        return adaptive_boost_default_tenths_db;
+    }
+
+    return static_cast<int>(std::clamp(
+        parsed,
+        0L,
+        static_cast<long>(adaptive_boost_maximum_tenths_db)
+    ));
+}
+
+void load_adaptive_boost_amounts() noexcept {
+    g_adaptive_bass_boost_tenths_db.store(
+        parse_adaptive_boost_amount(
+            g_adaptive_bass_boost_amount.get_ptr()
+        ),
+        std::memory_order_relaxed
+    );
+    g_adaptive_treble_boost_tenths_db.store(
+        parse_adaptive_boost_amount(
+            g_adaptive_treble_boost_amount.get_ptr()
+        ),
+        std::memory_order_relaxed
+    );
+}
+
+void save_adaptive_boost_amounts(
+    int bass_tenths_db,
+    int treble_tenths_db
+) noexcept {
+    const int safe_bass = std::clamp(
+        bass_tenths_db,
+        0,
+        adaptive_boost_maximum_tenths_db
+    );
+    const int safe_treble = std::clamp(
+        treble_tenths_db,
+        0,
+        adaptive_boost_maximum_tenths_db
+    );
+
+    char serialized[16] = {};
+    std::snprintf(
+        serialized,
+        sizeof(serialized),
+        "%d",
+        safe_bass
+    );
+    g_adaptive_bass_boost_amount = serialized;
+
+    std::snprintf(
+        serialized,
+        sizeof(serialized),
+        "%d",
+        safe_treble
+    );
+    g_adaptive_treble_boost_amount = serialized;
+
+    g_adaptive_bass_boost_tenths_db.store(
+        safe_bass,
+        std::memory_order_relaxed
+    );
+    g_adaptive_treble_boost_tenths_db.store(
+        safe_treble,
+        std::memory_order_relaxed
+    );
+}
+
+class adaptive_boost_settings_initquit : public initquit {
+public:
+    void on_init() override {
+        load_adaptive_boost_amounts();
+    }
+};
+
+static initquit_factory_t<adaptive_boost_settings_initquit>
+    g_adaptive_boost_settings_initquit_factory;
+
 
 constexpr GUID guid_ui_language = {
     0x7c189419, 0xe2e1, 0x4a1d,
@@ -5269,7 +5385,7 @@ struct built_in_preset {
 
 const built_in_preset g_built_in_presets[] = {
     { L"標準", L"Standard", { 55.0f, 45.0f, 50.0f, 40.0f, 0.0f, 100.0f, 0.0f, true, true, true, false } },
-    { L"低域強化", L"Bass Boost", { 90.0f, 30.0f, 30.0f, 25.0f, 0.0f, 100.0f, 0.0f, true, true, true, false } },
+    { L"固定低域強化", L"Fixed Bass Boost", { 90.0f, 30.0f, 30.0f, 25.0f, 0.0f, 100.0f, 0.0f, true, true, true, false } },
     { L"ボーカル重視", L"Vocal Focus", { 35.0f, 90.0f, 25.0f, 25.0f, 0.0f, 100.0f, 0.0f, true, true, true, false } },
     { L"ワイド", L"Wide", { 40.0f, 45.0f, 90.0f, 30.0f, 0.0f, 100.0f, 0.0f, true, true, true, false } },
     { L"ライブ", L"Live", { 55.0f, 50.0f, 70.0f, 80.0f, 0.0f, 100.0f, 0.0f, true, true, true, false } },
@@ -5287,6 +5403,9 @@ const built_in_preset g_built_in_presets[] = {
     { L"適応型ドーム", L"Adaptive Dome", { 100.0f, 100.0f, 85.0f, 75.0f, 85.0f, 100.0f, 0.0f, true, true, true, true } },
     { L"適応型野外", L"Adaptive Open Air", { 100.0f, 100.0f, 75.0f, 20.0f, 10.0f, 100.0f, 0.0f, true, true, true, true } },
     { L"適応型ヘッドホン自然定位", L"Adaptive Headphone Natural Imaging", { 100.0f, 100.0f, 0.0f, 20.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 50.0f } },
+    { L"ベースブースト", L"Adaptive Bass Boost", { 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true } },
+    { L"トレブルブースト", L"Adaptive Treble Boost", { 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true } },
+    { L"ベース＆トレブルブースト", L"Adaptive Bass & Treble Boost", { 100.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true } },
 };
 const wchar_t* built_in_preset_name(
     const built_in_preset& preset,
@@ -7688,7 +7807,7 @@ private:
     void apply_language() {
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - Preset Manager - 1.6.0"
+            L"Sonic Refiner - Preset Manager - 1.7.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -9998,6 +10117,10 @@ private:
             GetDlgItem(IDC_MASTER_STRENGTH_SLIDER);
         output_gain_slider_ =
             GetDlgItem(IDC_OUTPUT_GAIN_SLIDER);
+        adaptive_bass_boost_slider_ =
+            GetDlgItem(IDC_ADAPTIVE_BASS_BOOST_SLIDER);
+        adaptive_treble_boost_slider_ =
+            GetDlgItem(IDC_ADAPTIVE_TREBLE_BOOST_SLIDER);
         enable_checkbox_ = GetDlgItem(IDC_ENABLE);
         auto_headroom_checkbox_ =
             GetDlgItem(IDC_AUTO_HEADROOM);
@@ -10053,6 +10176,18 @@ private:
         configure_output_gain_slider(
             output_gain_slider_,
             settings_.output_gain_db
+        );
+        configure_adaptive_boost_slider(
+            adaptive_bass_boost_slider_,
+            g_adaptive_bass_boost_tenths_db.load(
+                std::memory_order_relaxed
+            )
+        );
+        configure_adaptive_boost_slider(
+            adaptive_treble_boost_slider_,
+            g_adaptive_treble_boost_tenths_db.load(
+                std::memory_order_relaxed
+            )
         );
 
         apply_settings_to_controls();
@@ -10138,6 +10273,24 @@ private:
         );
     }
 
+    static void configure_adaptive_boost_slider(
+        CTrackBarCtrl& slider,
+        int tenths_db
+    ) {
+        slider.SetRange(
+            0,
+            adaptive_boost_maximum_tenths_db
+        );
+        slider.SetTicFreq(10);
+        slider.SetLineSize(1);
+        slider.SetPageSize(10);
+        slider.SetPos(std::clamp(
+            tenths_db,
+            0,
+            adaptive_boost_maximum_tenths_db
+        ));
+    }
+
     void refresh_language_combo_items() {
         language_combo_.ResetContent();
 
@@ -10181,7 +10334,7 @@ private:
 
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - 1.6.0"
+            L"Sonic Refiner - 1.7.0"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -10307,6 +10460,34 @@ private:
                 language_,
                 L"適応型音色補正",
                 L"Adaptive Tone Balance"
+            )
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
+            IDC_ADAPTIVE_BOOST_GROUP,
+            localized(
+                language_,
+                L"適応型ブースト量（共通設定）",
+                L"Adaptive Boost Amount (Global)"
+            )
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
+            IDC_ADAPTIVE_BASS_BOOST_LABEL,
+            localized(language_, L"低域 (Bass)", L"Bass")
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
+            IDC_ADAPTIVE_TREBLE_BOOST_LABEL,
+            localized(language_, L"高域 (Treble)", L"Treble")
+        );
+        ::SetDlgItemTextW(
+            m_hWnd,
+            IDC_ADAPTIVE_BOOST_DESCRIPTION,
+            localized(
+                language_,
+                L"適応型ON時、該当帯域に常時加算：0.0～+6.0 dB / 上限+15.0 dB",
+                L"Always added in ATB mode (enabled bands): 0.0 to +6.0 dB / +15.0 dB max"
             )
         );
         ::SetDlgItemTextW(
@@ -10833,7 +11014,22 @@ private:
         refresh_labels();
     }
 
-    void on_hscroll(UINT, UINT, CScrollBar) {
+    void on_hscroll(UINT, UINT, CScrollBar scroll_bar) {
+        const HWND scroll_window = scroll_bar;
+        const int scroll_control_id = scroll_window != nullptr
+            ? ::GetDlgCtrlID(scroll_window)
+            : 0;
+
+        if (scroll_control_id == IDC_ADAPTIVE_BASS_BOOST_SLIDER ||
+            scroll_control_id == IDC_ADAPTIVE_TREBLE_BOOST_SLIDER) {
+            save_adaptive_boost_amounts(
+                adaptive_bass_boost_slider_.GetPos(),
+                adaptive_treble_boost_slider_.GetPos()
+            );
+            refresh_labels();
+            return;
+        }
+
         settings_.depth =
             static_cast<float>(depth_slider_.GetPos());
         settings_.clarity =
@@ -12169,6 +12365,45 @@ private:
         }
         uSetDlgItemText(m_hWnd, IDC_CROSSFEED_VALUE, crossfeed_text);
 
+        const int bass_boost_tenths_db =
+            g_adaptive_bass_boost_tenths_db.load(
+                std::memory_order_relaxed
+            );
+        const int treble_boost_tenths_db =
+            g_adaptive_treble_boost_tenths_db.load(
+                std::memory_order_relaxed
+            );
+
+        pfc::string_formatter bass_boost_text;
+        bass_boost_text
+            << "+"
+            << pfc::format_float(
+                static_cast<double>(bass_boost_tenths_db) * 0.1,
+                0,
+                1
+            )
+            << " dB";
+        uSetDlgItemText(
+            m_hWnd,
+            IDC_ADAPTIVE_BASS_BOOST_VALUE,
+            bass_boost_text
+        );
+
+        pfc::string_formatter treble_boost_text;
+        treble_boost_text
+            << "+"
+            << pfc::format_float(
+                static_cast<double>(treble_boost_tenths_db) * 0.1,
+                0,
+                1
+            )
+            << " dB";
+        uSetDlgItemText(
+            m_hWnd,
+            IDC_ADAPTIVE_TREBLE_BOOST_VALUE,
+            treble_boost_text
+        );
+
         pfc::string_formatter master_strength_text;
         master_strength_text
             << master_strength
@@ -12220,6 +12455,20 @@ private:
         GetDlgItem(IDC_ADAPTIVE_TONE_BALANCE)
             .EnableWindow(enabled);
         GetDlgItem(IDC_ADAPTIVE_STATUS)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_BASS_BOOST_LABEL)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_BASS_BOOST_SLIDER)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_BASS_BOOST_VALUE)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_TREBLE_BOOST_LABEL)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_TREBLE_BOOST_SLIDER)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_TREBLE_BOOST_VALUE)
+            .EnableWindow(enabled);
+        GetDlgItem(IDC_ADAPTIVE_BOOST_DESCRIPTION)
             .EnableWindow(enabled);
 
         refresh_adaptive_runtime_status();
@@ -12287,7 +12536,14 @@ private:
                 IDC_MASTER_STRENGTH_SLIDER, IDC_MASTER_STRENGTH_VALUE,
                 IDC_OUTPUT_GAIN_SLIDER, IDC_OUTPUT_GAIN_VALUE,
                 IDC_AUTO_HEADROOM, IDC_LEVEL_MATCH,
-                IDC_ADAPTIVE_TONE_BALANCE, IDC_ADAPTIVE_STATUS
+                IDC_ADAPTIVE_TONE_BALANCE, IDC_ADAPTIVE_STATUS,
+                IDC_ADAPTIVE_BASS_BOOST_LABEL,
+                IDC_ADAPTIVE_BASS_BOOST_SLIDER,
+                IDC_ADAPTIVE_BASS_BOOST_VALUE,
+                IDC_ADAPTIVE_TREBLE_BOOST_LABEL,
+                IDC_ADAPTIVE_TREBLE_BOOST_SLIDER,
+                IDC_ADAPTIVE_TREBLE_BOOST_VALUE,
+                IDC_ADAPTIVE_BOOST_DESCRIPTION
             };
 
             for (const int control_id : edit_control_ids) {
@@ -12325,6 +12581,8 @@ private:
     CTrackBarCtrl crossfeed_slider_;
     CTrackBarCtrl master_strength_slider_;
     CTrackBarCtrl output_gain_slider_;
+    CTrackBarCtrl adaptive_bass_boost_slider_;
+    CTrackBarCtrl adaptive_treble_boost_slider_;
     CButton enable_checkbox_;
     CButton auto_headroom_checkbox_;
     CButton level_match_checkbox_;

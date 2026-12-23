@@ -1,6 +1,6 @@
-# Sonic Refiner v1.6.0 Quick Start
+# Sonic Refiner v1.7.0 Quick Start
 
-> Current formal release: v1.6.0. It includes the user-tested Auto Low / Auto High startup and target-stability improvements, plus corrected settings and Preset Manager version titles.
+> Current formal release: v1.7.0. Its global Adaptive Tone Balance Bass / Treble boost sliders are shared across presets, start at +2.0 dB, and can be adjusted independently from 0.0 to +6.0 dB in 0.1 dB steps. The amounts are always added while Adaptive Tone Balance and the corresponding Depth / Clarity band are enabled, even when analysis requests no correction. A band with a 0 limit remains disabled.
 > The staged additive startup correction from dev.2 remains: during startup, a confirmed shortage adds up to 4.0 dB to the target per valid 1-second analysis window. After six valid windows, each band uses a three-candidate median and requires two consecutive low-shortage windows before releasing its target. Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
 >
 > v1.4.0 added [NORMAL] / [ADAPTIVE] category labels to the 19 built-in presets (Japanese: [通常] / [適応型]); this was a UI-only change.
@@ -58,9 +58,10 @@ The display refreshes every 100 ms. Right-click the monitor and choose **How to 
 
 - **Standard**: fixed Depth / Clarity processing
 - **Adaptive Standard**: ATB enabled with full Low / High correction allowance
+- **Adaptive Bass Boost / Treble Boost / Bass & Treble Boost**: tone-focused adaptive correction
 - **Adaptive Hall / Arena / Dome / Open Air**: venue-style soundstage and Reverb
 
-Sonic Refiner has 19 built-in presets. `Custom` is a UI state, not a 20th preset.
+The v1.7.0 release has 22 built-in presets. `Custom` is a UI state, not a 23rd preset.
 
 ### 5. Adjust
 
@@ -70,9 +71,10 @@ Sonic Refiner has 19 built-in presets. `Custom` is a UI state, not a 20th preset
 - More early-reflection space: Ambience
 - Longer late decay / tail: Reverb
 - Automatic source-dependent low/high correction: Adaptive Tone Balance
+- Always-on adaptive bass / treble amount: Global Bass Boost / Treble Boost (0.0 to +6.0 dB)
 - Overall enhancement amount: Master Strength
 
-With ATB On, Depth and Clarity are automatic-correction limits rather than fixed boosts. 100% is a maximum permission, not a constant +15 dB boost.
+With ATB On, Depth and Clarity are automatic-correction limits rather than fixed boosts. 100% is a maximum permission, not a constant +15 dB boost. The global Bass / Treble amounts are added while their corresponding band limit is nonzero, even when analysis requests 0 dB.
 
 ### 6. Preset Manager
 
@@ -145,9 +147,10 @@ Playbackメニューから **Sonic Refiner 補正モニター** を選びます�
 
 - **標準**：固定Depth / Clarity処理
 - **適応型標準**：ATBを有効にし、低域／高域自動補正の許容量を最大化
+- **適応型ベースブースト／トレブルブースト／ベース＆トレブルブースト**：音色補正に特化
 - **適応型ホール／アリーナ／ドーム／野外**：会場風の音場とReverb
 
-内蔵プリセットは19種類です。[通常] は1～11番、[適応型] は12～19番の分類表示です。「カスタム」はUI状態であり20番目のプリセットではありません。
+v1.7.0では内蔵プリセットは22種類です。「カスタム」はUI状態であり23番目のプリセットではありません。新規3種類は適応型のトーン補正に特化しています。
 
 ### 5. 調整
 
@@ -157,9 +160,10 @@ Playbackメニューから **Sonic Refiner 補正モニター** を選びます�
 - 初期反射・近い空間感：Ambience
 - 長い残響・余韻：Reverb
 - 音源ごとの低域／高域自動補正：適応型音色補正
+- 適応型ON時の常時上乗せ量：共通Bass Boost / Treble Boost（各0.0～+6.0 dB）
 - 全体の補正量：Master Strength
 
-ATB ON時はDepth／Clarityが自動補正の上限になります。100%は最大許容量であり、常時+15 dBではありません。
+ATB ON時はDepth／Clarityが自動補正の上限になります。100%は最大許容量であり、常時+15 dBではありません。共通Bass／Treble Boostは該当帯域のDepth／Clarityが0より大きい間、解析結果が0 dBでも常時加算されます。
 
 ### 6. Preset Manager
 

@@ -1,20 +1,27 @@
-Sonic Refiner v1.6.0 — Formal Release Source / 正式版ソース
+Sonic Refiner v1.7.0 — Formal Release Source / 正式版ソース
 
 ENGLISH
 
-This is the complete source package for the Sonic Refiner v1.6.0 formal release.
-It is based on the user-tested v1.6.0-dev.4 source and changes release identity
-and current documentation only. The DSP implementation is carried forward
-without modification from the tested development series.
+This is the complete source package for the Sonic Refiner v1.7.0 formal release.
+It includes the user-validated Build Fix 2 implementation of global adaptive
+Bass / Treble additive boost and the three tone-focused adaptive presets.
 
-Adaptive Tone Balance behavior:
-- During startup, a confirmed shortage can add up to 4.0 dB to the target per
-  valid 1-second analysis window.
-- After the six-window gate, Auto Low and Auto High independently use the
-  median of their latest three candidate values.
-- A target is released to 0 dB only after two consecutive valid low-shortage
-  windows; the 0.40-0.70 hysteresis band holds the current target.
-- Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
+Adaptive additive boost:
+- Bass and Treble are independently adjustable from 0.0 to +6.0 dB in 0.1 dB steps.
+- Both default to +2.0 dB.
+- Each amount is always added while Adaptive Tone Balance and the corresponding
+  Depth / Clarity band are enabled, even when analysis requests no correction.
+- A band with a Depth / Clarity limit of 0 remains disabled.
+- The normal Depth / Clarity limit is applied first; the additive amount is then
+  added, with the existing +15.0 dB absolute ceiling applied to the combined gain.
+- Master Strength scales the combined gain.
+- The global amounts persist independently of DSP presets and across restarts.
+- Fixed / non-adaptive presets do not receive the global additive amount.
+
+Compatibility:
+- The original 19 built-in preset values and indexes are preserved; three new
+  adaptive presets are appended (22 total).
+- DSP preset version 11, SRP6, legacy readers and `.srpbackup` compatibility remain unchanged.
 
 Build environment:
 - Visual Studio 2022 Build Tools, MSVC v143, Windows 11 SDK
@@ -24,27 +31,30 @@ Build environment:
 
 From this folder, run build_and_package.cmd.
 Expected output:
-- dist\foo_sonic_refiner_v1.6.0.fb2k-component
+- dist\foo_sonic_refiner_v1.7.0.fb2k-component
 - dist\SHA256SUMS.txt
 
-The component is built locally from this source package. Verify the SHA-256
-with PowerShell Get-FileHash before installation.
+Verify the SHA-256 with PowerShell Get-FileHash before installation.
 
 ------------------------------------------------------------
 
 日本語
 
-このZIPは、Sonic Refiner v1.6.0正式版の完全なソースパッケージです。
-ユーザー実機で確認したv1.6.0-dev.4のソースを基準とし、正式版の識別情報と
-現行ドキュメントを更新しています。DSP実装は検証済みの開発版系列から変更せず
-引き継いでいます。
+このZIPは、Sonic Refiner v1.7.0正式版の完全なソースパッケージです。
+ユーザー実機で検証したBuild Fix 2の実装を含み、適応型音色補正の共通Bass / Treble
+上乗せ量と、トーン補正に特化した適応型プリセット3種類を追加しています。
 
-適応型音色補正の動作：
-- 起動時は、不足が確認された有効な1秒分析ごとに最大+4.0 dBずつ補正目標を加算。
-- 6有効窓の安定判定後、Auto Low / Auto Highそれぞれ直近3候補値の中央値を使用。
-- 不足率0.40未満が有効な1秒分析で2回連続するまで補正目標を解除せず、
-  0.40～0.70の範囲では現在の目標を保持。
-- 実際の補正上昇8.0 dB/秒、下降1.0 dB/秒を維持。
+適応型上乗せ補正：
+- 低域・高域をそれぞれ0.0～+6.0 dB、0.1 dB刻みで調整。初期値は両方+2.0 dB。
+- ATBがONで該当帯域のDepth / Clarityが有効なら、解析上の補正が不要でも常時加算。
+- Depth / Clarityが0の帯域は無効のままです。
+- 通常のDepth / Clarity上限適用後に加算し、合計最大+15.0 dB。Master Strengthは合計値に適用。
+- 上乗せ量はDSPプリセットと独立して保存され、プリセット切替や再起動後も保持。
+- 固定・通常プリセットには共通上乗せを適用しません。
+
+互換性：
+- 既存19種類のプリセット値・順序を維持し、新規3種類を末尾に追加（合計22種類）。
+- DSP preset version 11、SRP6、旧形式の読み込み、.srpbackup互換性を維持。
 
 ビルド環境：
 - Visual Studio 2022 Build Tools、MSVC v143、Windows 11 SDK
@@ -54,7 +64,7 @@ with PowerShell Get-FileHash before installation.
 
 build_and_package.cmdを実行してください。
 出力先：
-- dist\foo_sonic_refiner_v1.6.0.fb2k-component
+- dist\foo_sonic_refiner_v1.7.0.fb2k-component
 - dist\SHA256SUMS.txt
 
 インストール前にPowerShellのGet-FileHashでSHA-256を照合してください。

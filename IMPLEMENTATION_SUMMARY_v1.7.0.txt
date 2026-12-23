@@ -1,0 +1,47 @@
+Sonic Refiner v1.7.0 — Implementation Summary
+
+Release scope
+-------------
+- Add always-on global Adaptive Tone Balance Bass / Treble additive boost.
+- Add three tone-focused adaptive presets and distinguish the existing fixed preset.
+
+Adaptive additive boost
+-----------------------
+- Bass and Treble are independently adjustable from 0.0 to +6.0 dB in 0.1 dB steps; defaults are +2.0 dB.
+- The amount is applied whenever ATB and the corresponding Depth / Clarity band are enabled, even if the analysis target is 0 dB.
+- A zero Depth / Clarity limit disables that band.
+- Normal adaptive correction is limited first, the additive amount is added next, combined gain is capped at +15.0 dB, and Master Strength scales the final value.
+- Global settings persist independently of DSP presets and across restarts.
+- Non-adaptive processing paths do not read the global additive settings.
+
+Presets and compatibility
+-------------------------
+- Existing fixed Bass Boost renamed Fixed Bass Boost; DSP values unchanged.
+- Adds Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost.
+- Original 19 preset values and indexes preserved; three new presets appended (22 total).
+- DSP preset version 11, SRP6, legacy readers and `.srpbackup` compatibility unchanged.
+
+Source-level verification
+-------------------------
+- adaptive_target_stability_test.cpp: PASS (strict C++17 warnings-as-errors).
+- atb_startup_accumulation_test.cpp: PASS (strict C++17 warnings-as-errors).
+- adaptive_boost_gain_test.cpp: PASS (strict C++17 warnings-as-errors).
+- All three tests: PASS under UndefinedBehaviorSanitizer.
+- Visual Studio project XML / filters XML, resource IDs and static branch-isolation checks: PASS.
+
+User-side Build Fix 2 validation
+--------------------------------
+- Windows Release / x64 build completed successfully.
+- Component SHA-256 matched the manifest: `6fb39f0bfa62c68da1e8f661749e103182bdfa570e5b88b3711b428cdf851ef9`.
+- Installed in foobar2000; component entry and new settings controls were visible; both boost defaults showed +2.0 dB.
+- Bass-only, Treble-only and combined adaptive presets were auditioned and reported as working well.
+- Ordinary presets and Fixed Bass Boost were unaffected by the global boost settings.
+- Values persisted across preset changes and foobar2000 restart.
+- Track changes, Pause / Resume and ATB ON / OFF were checked without a specific issue reported.
+- With global boost at 0 dB, the previously reported low-frequency startup overshoot was reported to occur rarely; adaptive behavior was described as acceptable but not perfect.
+- Seek behavior, user-preset backup/restore, long-duration playback and the final formal 1.7.0 binary remain to be checked.
+
+Formal package identity
+-----------------------
+- Component identity and package artifact name are formalized as `1.7.0`.
+- A final Windows Release / x64 build, checksum capture and installation/version-title check are required from this formal source package before publication.

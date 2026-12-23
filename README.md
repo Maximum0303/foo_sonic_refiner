@@ -1,7 +1,7 @@
-> **Latest stable release: Sonic Refiner v1.6.0.**
-> v1.6.0 formalizes the user-tested Auto Low / Auto High startup and target-stability improvements, and corrects the settings and Preset Manager version captions.
-> DSP processing, preset values, serialization formats and backup compatibility are unchanged by the final UI-title correction.
-> v1.4.0 added [NORMAL] / [ADAPTIVE] categories to the 19 built-in presets. v1.3.0 introduced Crossfeed and DSP preset version 11 / SRP6. New-format saves are not readable by v1.2.1; keep older backups before downgrading.
+> **Latest stable release: Sonic Refiner v1.7.0.**
+> v1.7.0 adds independent global Adaptive Tone Balance Bass / Treble boost amounts and three tone-focused adaptive presets. The boost amounts are always added while ATB and the corresponding Depth / Clarity band are enabled, even when adaptive analysis requests no correction.
+> The original 19 built-in preset values and indexes are preserved; three new adaptive presets are appended (22 total). DSP preset version 11, SRP6, legacy readers and `.srpbackup` compatibility remain unchanged.
+> v1.6.0 introduced staged Auto Low / Auto High startup correction and target stabilization. v1.3.0 introduced Crossfeed. New-format saves are not readable by v1.2.1; keep older backups before downgrading.
 
 # Sonic Refiner
 
@@ -20,6 +20,15 @@ Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 
 ---
 
 ## English
+
+## What's new in v1.7.0
+
+- Adds independent global Bass and Treble additive amounts for Adaptive Tone Balance: 0.0 to +6.0 dB in 0.1 dB steps, default +2.0 dB.
+- Always adds each amount while Adaptive Tone Balance is enabled and the corresponding Depth / Clarity band is enabled, even when analysis requests no correction; combined gain remains capped at +15.0 dB.
+- Preserves the existing adaptive analysis and gain movement.
+- Adds Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost presets; renames the existing fixed preset to Fixed Bass Boost.
+- Persists both global amounts independently of DSP presets and across restarts; fixed / non-adaptive presets are unaffected.
+- Preserves the original 19 preset values and indexes, appending three new presets (22 total); DSP preset version 11, SRP6, legacy readers and `.srpbackup` compatibility remain unchanged.
 
 ## What's new in v1.6.0
 
@@ -242,28 +251,36 @@ The Reverb tail is reset at track boundaries and playback discontinuities so tha
 
 ## Built-in presets
 
-| # | English | Japanese | Depth | Clarity | Width | Ambience | Reverb | ATB |
-|---:|---|---|---:|---:|---:|---:|---:|---|
-| 1 | Standard | 標準 | 55 | 45 | 50 | 40 | 0 | Off |
-| 2 | Bass Boost | 低域強化 | 90 | 30 | 30 | 25 | 0 | Off |
-| 3 | Vocal Focus | ボーカル重視 | 35 | 90 | 25 | 25 | 0 | Off |
-| 4 | Wide | ワイド | 40 | 45 | 90 | 30 | 0 | Off |
-| 5 | Live | ライブ | 55 | 50 | 70 | 80 | 0 | Off |
-| 6 | Headphones | ヘッドホン | 45 | 50 | 65 | 40 | 0 | Off |
-| 7 | Extreme Bass | 超低域強化 | 100 | 35 | 30 | 20 | 0 | Off |
-| 8 | Extreme Clarity | 超明瞭 | 30 | 100 | 25 | 20 | 0 | Off |
-| 9 | Extreme Wide | 超ワイド | 30 | 40 | 100 | 25 | 0 | Off |
-| 10 | Large Hall | 大ホール | 45 | 45 | 75 | 100 | 0 | Off |
-| 11 | Full Boost | フルブースト | 100 | 100 | 100 | 100 | 0 | Off |
-| 12 | Adaptive Standard | 適応型標準 | 100 | 100 | 50 | 40 | 0 | On |
-| 13 | Adaptive Hall | 適応型ホール | 100 | 100 | 60 | 55 | 50 | On |
-| 14 | Adaptive Arena | 適応型アリーナ | 100 | 100 | 72 | 65 | 68 | On |
-| 15 | Adaptive Dome | 適応型ドーム | 100 | 100 | 85 | 75 | 85 | On |
-| 16 | Adaptive Open Air | 適応型野外 | 100 | 100 | 75 | 20 | 10 | On |
+| # | English | Japanese | Depth | Clarity | Width | Ambience | Reverb | Crossfeed | ATB |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | Standard | 標準 | 55 | 45 | 50 | 40 | 0 | 0 | Off |
+| 2 | Fixed Bass Boost | 固定低域強化 | 90 | 30 | 30 | 25 | 0 | 0 | Off |
+| 3 | Vocal Focus | ボーカル重視 | 35 | 90 | 25 | 25 | 0 | 0 | Off |
+| 4 | Wide | ワイド | 40 | 45 | 90 | 30 | 0 | 0 | Off |
+| 5 | Live | ライブ | 55 | 50 | 70 | 80 | 0 | 0 | Off |
+| 6 | Headphones | ヘッドホン | 45 | 50 | 65 | 40 | 0 | 0 | Off |
+| 7 | Extreme Bass | 超低域強化 | 100 | 35 | 30 | 20 | 0 | 0 | Off |
+| 8 | Extreme Clarity | 超明瞭 | 30 | 100 | 25 | 20 | 0 | 0 | Off |
+| 9 | Extreme Wide | 超ワイド | 30 | 40 | 100 | 25 | 0 | 0 | Off |
+| 10 | Large Hall | 大ホール | 45 | 45 | 75 | 100 | 0 | 0 | Off |
+| 11 | Full Boost | フルブースト | 100 | 100 | 100 | 100 | 0 | 0 | Off |
+| 12 | Adaptive Standard | 適応型標準 | 100 | 100 | 50 | 40 | 0 | 0 | On |
+| 13 | Adaptive Bass Emphasis | 適応型低域強調 | 100 | 65 | 50 | 40 | 0 | 0 | On |
+| 14 | Adaptive Treble Emphasis | 適応型高域強調 | 65 | 100 | 50 | 40 | 0 | 0 | On |
+| 15 | Adaptive Hall | 適応型ホール | 100 | 100 | 60 | 55 | 50 | 0 | On |
+| 16 | Adaptive Arena | 適応型アリーナ | 100 | 100 | 72 | 65 | 68 | 0 | On |
+| 17 | Adaptive Dome | 適応型ドーム | 100 | 100 | 85 | 75 | 85 | 0 | On |
+| 18 | Adaptive Open Air | 適応型野外 | 100 | 100 | 75 | 20 | 10 | 0 | On |
+| 19 | Adaptive Headphone Natural Imaging | 適応型ヘッドホン自然定位 | 100 | 100 | 0 | 20 | 0 | 50 | On |
+| 20 | Adaptive Bass Boost | ベースブースト | 100 | 0 | 0 | 0 | 0 | 0 | On |
+| 21 | Adaptive Treble Boost | トレブルブースト | 0 | 100 | 0 | 0 | 0 | 0 | On |
+| 22 | Adaptive Bass & Treble Boost | ベース＆トレブルブースト | 100 | 100 | 0 | 0 | 0 | 0 | On |
 
 All built-in presets use Master Strength 100%, Output Gain 0.0 dB, Auto Headroom On, Level-Matched Bypass On, and Sonic Refiner Enabled.
 
-`Custom / カスタム` is a UI state, not a 17th built-in preset.
+The three new tone-focused adaptive presets keep Width, Ambience, Reverb, and Crossfeed at 0. The global Adaptive Tone Balance Bass / Treble additive amounts are separate settings and are not stored in presets.
+
+`Custom / カスタム` is a UI state, not a 23rd built-in preset.
 
 ## Adaptive Tone Balance
 
@@ -404,6 +421,15 @@ Copyright (c) 2026 Maximum
 ---
 
 # 日本語
+
+## v1.7.0 の追加・変更
+
+- 適応型音色補正の低域・高域へ、独立した共通上乗せ量を追加（0.0～+6.0 dB、0.1 dB刻み、初期値+2.0 dB）。
+- 適応型音色補正がONで、該当帯域のDepth / Clarityが有効な間は、解析上の補正が不要でも設定量を常時上乗せ。Depth / Clarityが0の帯域は無効のまま。合計は最大+15.0 dB。
+- 上乗せ量はプリセットと独立して保存され、プリセット切替やfoobar2000再起動後も保持されます。
+- ベースブースト／トレブルブースト／ベース＆トレブルブーストの適応型プリセットを追加し、既存の通常型は「固定低域強化」に改名。
+- 通常プリセットと固定低域強化には共通ブーストを適用しません。
+- 既存19種類の値・順序を維持し、新規3種類を末尾に追加（合計22種類）。DSP preset version 11、SRP6、旧形式の読み込み、`.srpbackup`互換性を維持。
 
 ## v1.6.0 の追加・変更
 
@@ -632,7 +658,7 @@ Reverb    = 後期残響・余韻・テール
 
 ## 内蔵プリセット
 
-内蔵プリセットは現在19種類です。v1.4.0では1～11番を [通常]、12～19番を [適応型] として分類表示します。従来の会場プリセットに加え、v1.2.0で低域・高域の適応型強調2種、v1.3.0で「適応型ヘッドホン自然定位」を追加しています。
+内蔵プリセットは現在22種類です。v1.4.0では元の19種類を [通常] / [適応型] に分類表示し、v1.7.0でトーン補正に特化した適応型プリセット3種類を末尾に追加しています。
 
 新しい会場プリセットは：
 
@@ -641,7 +667,7 @@ Reverb    = 後期残響・余韻・テール
 - **適応型ドーム** — Width 85 / Ambience 75 / Reverb 85
 - **適応型野外** — Width 75 / Ambience 20 / Reverb 10
 
-`カスタム / Custom` はUI上の状態表示であり、20番目の内蔵プリセットではありません。
+`カスタム / Custom` はUI上の状態表示であり、23番目の内蔵プリセットではありません。
 
 ## Adaptive Tone Balance（ATB）
 

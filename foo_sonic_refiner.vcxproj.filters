@@ -37,6 +37,9 @@
     <ClInclude Include="source\adaptive_target_stability.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="source\adaptive_boost_gain.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="source\resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>

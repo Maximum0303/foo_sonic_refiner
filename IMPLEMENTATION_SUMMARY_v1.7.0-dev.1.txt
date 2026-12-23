@@ -1,0 +1,32 @@
+Sonic Refiner v1.7.0-dev.1 — Implementation Summary
+
+基準：Sonic Refiner v1.6.0正式ソース
+目的：Adaptive Tone Balanceへの低域／高域の独立したグローバル上乗せ量の追加
+
+実装内容
+- 低域・高域それぞれ0.0～+6.0 dB、0.1 dB刻み。初期値+2.0 dB。
+- cfg_stringの独立GUIDで保存し、DSPプリセット・SRP6・.srpbackupへ含めない。
+- DSP側はatomic<int>（0.1 dB単位）で読み、音声スレッドとUI間の共有を安全化。
+- Build Fix 2では、適応型音色補正がONで該当帯域のDepth / Clarityが0より大きければ、通常適応補正値が0 dBでも加算。
+- Depth / Clarityの既存上限適用後に加算し、合計+15.0 dBで制限。
+- Master Strengthは合計値へ適用。
+- 既存の解析・履歴・安定化・起動時段階加算・ゲインスルーレートは変更しない。
+- 設定画面に低域／高域の共通スライダーを追加。
+- 固定低域強化の名称をFixed Bass Boostへ変更。
+- 適応型ベース／トレブル／両方のトーンフォーカス型プリセットを末尾に追加。
+- DSP preset_version 11、SRP6、.srpbackupの形式は変更しない。
+
+検証
+- 既存ATB安定化テスト：PASS
+- 既存ATB起動時段階加算テスト：PASS
+- 新規適応型上乗せゲインテスト：PASS
+- Build Fix 1のWindows Release / x64ビルド：ユーザー環境で成功、SHA-256一致、foobar2000導入と設定画面表示を確認。
+- Build Fix 2のWindows Release / x64ビルド：未実施（次のユーザー確認が必要）。
+- Build Fix 2の実機試聴・設定保持：未実施。
+
+
+Build Fix 2 — always-on adaptive additive boost behavior
+- The global Bass / Treble amounts are now added continuously whenever Adaptive Tone Balance and the corresponding Depth / Clarity band are enabled, even if the corresponding adaptive analysis target is 0 dB. A band whose Depth / Clarity limit is 0 remains disabled.
+- The regular adaptive correction is still limited by Depth / Clarity first; the additive amount is then added, the combined value is capped at +15.0 dB, and Master Strength scales the final value.
+- Non-adaptive processing paths continue to use their existing fixed Depth / Clarity gains and do not read the global additive settings.
+- The three new adaptive boost presets, global setting GUIDs, slider ranges, persistence, preset serialization, DSP preset version 11, SRP6, and .srpbackup compatibility are unchanged.

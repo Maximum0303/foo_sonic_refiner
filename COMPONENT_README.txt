@@ -1,14 +1,25 @@
-Sonic Refiner v1.6.0 (formal release)
+Sonic Refiner v1.7.0 (formal release)
 Adaptive Audio Enhancement DSP for foobar2000
 
 ============================================================
 ENGLISH
 ============================================================
+FORMAL RELEASE v1.7.0
+- Adds independent global Adaptive Tone Balance Bass and Treble boost amounts.
+- Each amount is adjustable from 0.0 to +6.0 dB in 0.1 dB steps; default +2.0 dB.
+- Each additive amount is always applied while Adaptive Tone Balance and the corresponding Depth / Clarity band are enabled, even when analysis does not need correction. A band with a 0 limit remains disabled.
+- The combined adaptive correction remains limited to +15.0 dB; Master Strength scales the combined value.
+- The amounts are global settings, persist across restarts, and are not changed by loading DSP presets.
+- Adds Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost presets (22 built-in presets total).
+- Renames the existing fixed preset to Fixed Bass Boost to distinguish it from the adaptive preset.
+- Fixed / non-adaptive presets do not receive the global adaptive additive boost.
+
+============================================================
 
 Sonic Refiner is a real-time tone and soundstage enhancement DSP for
 foobar2000 2.x on Windows x64.
 
-FORMAL RELEASE
+PREVIOUS RELEASE
 v1.6.0
 
 V1.6.0 ADAPTIVE TONE BALANCE STABILITY AND UI CONSISTENCY
@@ -206,7 +217,7 @@ NEW V0.8.0 VENUE PRESETS
 
 BUILT-IN PRESETS
 1. Standard
-2. Bass Boost
+2. Fixed Bass Boost
 3. Vocal Focus
 4. Wide
 5. Live
@@ -217,16 +228,19 @@ BUILT-IN PRESETS
 10. Large Hall
 11. Full Boost
 12. Adaptive Standard
-13. Adaptive Hall
-14. Adaptive Arena
-15. Adaptive Dome
-16. Adaptive Open Air
-17. Adaptive Bass Emphasis
-18. Adaptive Treble Emphasis
+13. Adaptive Bass Emphasis
+14. Adaptive Treble Emphasis
+15. Adaptive Hall
+16. Adaptive Arena
+17. Adaptive Dome
+18. Adaptive Open Air
 19. Adaptive Headphone Natural Imaging
+20. Adaptive Bass Boost
+21. Adaptive Treble Boost
+22. Adaptive Bass & Treble Boost
 
 The original 12 presets keep Reverb = 0.
-Custom is a UI state, not a 20th built-in preset.
+Custom is a UI state, not a 23rd built-in preset.
 
 ADAPTIVE TONE BALANCE
 ATB is Off by default.
@@ -339,12 +353,22 @@ Copyright (c) 2026 Maximum
 
 ============================================================
 日本語
+
+## v1.7.0 正式版
+
+- 適応型音色補正の低域・高域に、独立した共通上乗せ量を追加（各0.0～+6.0 dB、0.1 dB刻み、初期値+2.0 dB）。
+- ATBがONで該当帯域のDepth / Clarityが有効なら、解析上の補正が不要でも常時加算。該当帯域の上限が0の場合は加算しません。
+- 合計補正は最大+15.0 dB。Master Strengthは合計値に適用します。
+- 上乗せ量はDSPプリセットと独立して保存され、プリセット切替・foobar2000再起動後も保持されます。
+- 適応型ベースブースト／トレブルブースト／ベース＆トレブルブーストを追加。内蔵プリセットは合計22種類です。
+- 既存の通常型「低域強化」を「固定低域強化」に改名。固定・通常プリセットには共通上乗せを適用しません。
+
 ============================================================
 
 Sonic Refinerは、foobar2000 2.x（Windows x64）向けの
 リアルタイム音色・音場補正DSPです。
 
-正式安定版
+以前の正式版
 v1.6.0
 
 V1.6.0 適応型音色補正の安定化と表示統一
@@ -525,7 +549,7 @@ V0.8.0 新会場プリセット
 
 内蔵プリセット
 1. 標準
-2. 低域強化
+2. 固定低域強化
 3. ボーカル重視
 4. ワイド
 5. ライブ
@@ -536,16 +560,19 @@ V0.8.0 新会場プリセット
 10. 大ホール
 11. フルブースト
 12. 適応型標準
-13. 適応型ホール
-14. 適応型アリーナ
-15. 適応型ドーム
-16. 適応型野外
-17. 適応型低域強調
-18. 適応型高域強調
+13. 適応型低域強調
+14. 適応型高域強調
+15. 適応型ホール
+16. 適応型アリーナ
+17. 適応型ドーム
+18. 適応型野外
 19. 適応型ヘッドホン自然定位
+20. ベースブースト
+21. トレブルブースト
+22. ベース＆トレブルブースト
 
 既存12種類はReverb = 0のままです。
-「カスタム」はUI状態であり、20番目の内蔵プリセットではありません。
+「カスタム」はUI状態であり、23番目の内蔵プリセットではありません。
 
 ADAPTIVE TONE BALANCE
 ATBの初期状態はOFFです。

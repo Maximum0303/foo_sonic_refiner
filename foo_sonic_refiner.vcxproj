@@ -120,6 +120,7 @@
     <ClInclude Include="source\biquad.h" />
     <ClInclude Include="source\adaptive_startup_target.h" />
     <ClInclude Include="source\adaptive_target_stability.h" />
+    <ClInclude Include="source\adaptive_boost_gain.h" />
     <ClInclude Include="source\resource.h" />
     <ClInclude Include="source\sonic_refiner_dsp.h" />
   </ItemGroup>

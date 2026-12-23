@@ -1,3 +1,17 @@
+## v1.7.0 (formal release)
+
+- Adds independent global Adaptive Tone Balance Bass and Treble additive boost amounts, adjustable from 0.0 to +6.0 dB in 0.1 dB steps (default +2.0 dB each).
+- Always applies each global amount while Adaptive Tone Balance and the corresponding Depth / Clarity band are enabled, including when adaptive analysis requests 0 dB; a band with a 0 limit remains disabled.
+- Applies the existing Depth / Clarity limit first, then adds the global amount, caps the combined gain at +15.0 dB, and applies Master Strength to the final value.
+- Persists both amounts independently of DSP presets and across foobar2000 restarts; preset changes do not overwrite them.
+- Adds Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost tone-focused presets.
+- Renames the existing non-adaptive Bass Boost preset to Fixed Bass Boost.
+- Preserves the original 19 preset values and indexes, appending three new presets (22 total); DSP preset version 11, SRP6, legacy readers and `.srpbackup` compatibility remain unchanged.
+- Preserves existing ATB analysis, history, stability, shortage thresholds, startup accumulation, gain slew, and non-adaptive processing paths.
+- Windows Release / x64 Build Fix 2, SHA-256 verification, installation, settings persistence, adaptive/fixed preset isolation, and listening checks were completed by the user. See `TESTING_v1.7.0.md` for the exact scope and remaining checks.
+
+---
+
 ## v1.6.0 (formal release)
 
 - Formalizes the user-tested v1.6.0 development series: staged Auto Low / Auto High startup correction, normal-playback target stabilization, and consistent Settings / Preset Manager version titles.
@@ -7,8 +21,7 @@
 - Actual gain movement remains 8.0 dB/s upward and 1.0 dB/s downward.
 - Corrects Settings and Preset Manager titles to identify v1.6.0.
 - Preserves the 19 built-in presets, DSP preset version 11, SRP6, legacy readers, `.srpbackup` V1 outer header, and unrelated DSP behavior.
-- Formal Windows Release / x64 build, independent SHA-256 verification, foobar2000 installation, version/title checks and playback smoke test completed successfully.
-- Formal component SHA-256: `dcc0d41628ee027760fc733d06f89d472715877dadf06b800d9de512af4ab164`.
+- User-side development builds, checksum verification, installation, listening and playback smoke checks were completed across dev.2, dev.3 and dev.4. The formal v1.6.0 component build and SHA-256 are recorded separately after the final-source build.
 
 ---
 
