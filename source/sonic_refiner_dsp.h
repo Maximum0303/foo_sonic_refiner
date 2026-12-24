@@ -15,6 +15,8 @@ struct settings {
     bool enabled = true;
     bool adaptive_tone_balance = false;
     float crossfeed = 0.0f; // 0 = bit-identical legacy DSP path
+    // Only the three dedicated Adaptive Boost presets opt into global boosts.
+    bool adaptive_boost_preset = false;
 };
 
 inline constexpr GUID guid = {
@@ -22,7 +24,7 @@ inline constexpr GUID guid = {
     { 0x9e, 0x8a, 0xf8, 0x27, 0xee, 0xc2, 0x9e, 0x93 }
 };
 
-inline constexpr t_uint32 preset_version = 11;
+inline constexpr t_uint32 preset_version = 12;
 
 inline settings sanitize(settings value) {
     value.depth = std::clamp(value.depth, 0.0f, 100.0f);
@@ -71,6 +73,10 @@ inline void make_preset(const settings& value, dsp_preset& out) {
     );
     // v11: appended, so v10 field order stays identical.
     builder << safe.crossfeed;
+    // v12: append the opt-in marker for dedicated Adaptive Boost presets.
+    builder << static_cast<t_uint32>(
+        safe.adaptive_boost_preset ? 1 : 0
+    );
     builder.finish(guid, out);
 }
 
@@ -212,8 +218,9 @@ inline settings parse_preset(const dsp_preset& in) {
             return sanitize(value);
         }
 
-        if (version == 10 || version == preset_version) {
+        if (version >= 10 && version <= preset_version) {
             t_uint32 adaptive_tone_balance = 0;
+            t_uint32 adaptive_boost_preset = 0;
             parser >> value.depth;
             parser >> value.clarity;
             parser >> value.width;
@@ -225,10 +232,16 @@ inline settings parse_preset(const dsp_preset& in) {
             parser >> level_matched_bypass;
             parser >> enabled;
             parser >> adaptive_tone_balance;
-            if (version == preset_version) {
+            if (version >= 11) {
                 parser >> value.crossfeed;
             }
+            if (version >= 12) {
+                parser >> adaptive_boost_preset;
+                value.adaptive_boost_preset =
+                    adaptive_boost_preset != 0;
+            }
             // All v1-v10 DSP presets default Crossfeed to OFF.
+            // All v1-v11 DSP presets default Adaptive Boost opt-in to OFF.
             value.auto_headroom = auto_headroom != 0;
             value.level_matched_bypass =
                 level_matched_bypass != 0;

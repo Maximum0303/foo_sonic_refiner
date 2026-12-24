@@ -21,7 +21,31 @@ void expect_near(
 } // namespace
 
 int main() {
+    using sonic_refiner::detail::adaptive_boost_amount_for_preset;
     using sonic_refiner::detail::adaptive_boost_gain_db;
+
+    // Only the three dedicated Adaptive Boost presets may use the global
+    // additive settings. Other adaptive presets keep normal correction only.
+    expect_near(
+        "ordinary adaptive preset ignores configured global boost",
+        adaptive_boost_amount_for_preset(false, 35),
+        0.0
+    );
+    expect_near(
+        "dedicated Adaptive Boost preset receives configured amount",
+        adaptive_boost_amount_for_preset(true, 35),
+        35.0
+    );
+    expect_near(
+        "enabled preset clamps configured amount to supported range",
+        adaptive_boost_amount_for_preset(true, 100),
+        60.0
+    );
+    expect_near(
+        "disabled preset suppresses even maximum configured amount",
+        adaptive_boost_amount_for_preset(false, 100),
+        0.0
+    );
 
     // The global additive amount is applied while the adaptive processor and
     // the corresponding Depth / Clarity band are enabled, even at a zero target.
@@ -44,6 +68,20 @@ int main() {
         "zero requirement and zero additive amount stay at zero",
         adaptive_boost_gain_db(0.0, 12.0, 0, 15.0, 1.0),
         0.0
+    );
+
+    // Ordinary adaptive presets retain their automatic correction without
+    // receiving any additional global boost.
+    expect_near(
+        "ordinary adaptive preset keeps normal automatic correction",
+        adaptive_boost_gain_db(
+            4.0,
+            10.0,
+            adaptive_boost_amount_for_preset(false, 20),
+            15.0,
+            1.0
+        ),
+        4.0
     );
 
     // The normal correction is capped first, then the independent global

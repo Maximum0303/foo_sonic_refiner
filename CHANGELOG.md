@@ -1,3 +1,17 @@
+## v1.7.1
+
+- Fixes the v1.7.0 behavior where global Adaptive Tone Balance Bass / Treble additive amounts were applied to every adaptive preset.
+- Restricts the global additive amounts to the three dedicated Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost presets only.
+- Ordinary adaptive presets, including Adaptive Standard, Adaptive Bass Emphasis, Adaptive Treble Emphasis, Adaptive Hall, Adaptive Arena, Adaptive Dome, Adaptive Open Air, and Adaptive Headphone Natural Imaging, retain their existing Auto Low / Auto High automatic correction without the extra global additive boost.
+- Keeps the global Bass / Treble settings independently adjustable from 0.0 to +6.0 dB in 0.1 dB steps (default +2.0 dB each); preset switching does not reset these settings.
+- Adds a persisted preset opt-in marker using DSP preset version 12 and user-preset format SRP7.
+- Continues reading DSP preset versions 1–11 and SRP1–SRP6; older formats default the new opt-in marker to OFF.
+- Preserves the marker through A/B comparison and user-preset backup / restore; the `.srpbackup` outer header remains unchanged.
+- Keeps the existing adaptive analysis, correction targets, Depth / Clarity limits, +15.0 dB combined ceiling, Master Strength, and gain movement unchanged.
+- Formalizes the preset-scope correction validated in v1.7.1-dev.1. The existing adaptive analysis, correction targets, Depth / Clarity limits, combined gain ceiling, Master Strength, and gain movement are unchanged.
+
+---
+
 ## v1.7.0 (formal release)
 
 - Adds independent global Adaptive Tone Balance Bass and Treble additive boost amounts, adjustable from 0.0 to +6.0 dB in 0.1 dB steps (default +2.0 dB each).

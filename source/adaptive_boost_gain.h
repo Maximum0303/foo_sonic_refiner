@@ -4,10 +4,23 @@
 
 namespace sonic_refiner::detail {
 
-// Applies the user-configured additive boost whenever Adaptive Tone Balance
-// is active and the corresponding Depth/Clarity band is enabled, even when
-// the adaptive analysis currently requests no correction. A zero band limit
-// intentionally keeps that band disabled. The regular correction is first
+// Ordinary adaptive presets pass no additive amount. Only the three dedicated
+// Adaptive Boost presets opt into the globally configured Bass / Treble values.
+inline int adaptive_boost_amount_for_preset(
+    bool adaptive_boost_preset,
+    int configured_tenths_db
+) noexcept {
+    if (!adaptive_boost_preset) {
+        return 0;
+    }
+
+    return std::clamp(configured_tenths_db, 0, 60);
+}
+
+// Applies the user-configured additive boost for an opted-in Adaptive Boost
+// preset whenever Adaptive Tone Balance and the corresponding Depth/Clarity
+// band are enabled, even when analysis currently requests no correction. A zero
+// band limit intentionally keeps that band disabled. The regular correction is first
 // limited by the Depth/Clarity setting, then the additive amount is applied;
 // the combined result is constrained by
 // the existing absolute ceiling. Master Strength scales the final gain.

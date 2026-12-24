@@ -1,7 +1,7 @@
-> **Latest stable release: Sonic Refiner v1.7.0.**
-> v1.7.0 adds independent global Adaptive Tone Balance Bass / Treble boost amounts and three tone-focused adaptive presets. The boost amounts are always added while ATB and the corresponding Depth / Clarity band are enabled, even when adaptive analysis requests no correction.
-> The original 19 built-in preset values and indexes are preserved; three new adaptive presets are appended (22 total). DSP preset version 11, SRP6, legacy readers and `.srpbackup` compatibility remain unchanged.
-> v1.6.0 introduced staged Auto Low / Auto High startup correction and target stabilization. v1.3.0 introduced Crossfeed. New-format saves are not readable by v1.2.1; keep older backups before downgrading.
+> **Latest stable release: Sonic Refiner v1.7.1.**
+> v1.7.1 restricts the global Adaptive Tone Balance Bass / Treble additive boosts to the three dedicated Adaptive Boost presets only. Other adaptive presets retain their existing automatic correction without the extra global boost.
+> The per-preset opt-in marker is stored in DSP preset version 12 and user-preset format SRP7. DSP preset versions 1–11 and SRP1–SRP6 remain readable; older formats load with the new opt-in disabled.
+> v1.7.0 introduced the global boost settings and three dedicated adaptive boost presets. v1.6.0 introduced staged Auto Low / Auto High startup correction and target stabilization. v1.3.0 introduced Crossfeed.
 
 # Sonic Refiner
 
@@ -9,7 +9,7 @@
 
 Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 2.x on Windows x64.
 
-> **v1.6.0** combines staged ATB startup correction, stable Auto Low / Auto High target updates, and consistent version titles in both settings windows.
+> **v1.7.1** limits the global Adaptive Tone Balance Bass / Treble additive boost to the three dedicated Adaptive Boost presets; other adaptive presets retain automatic correction without the extra boost.
 
 > v0.8.4 redesigns Auto Headroom so brief transients no longer cause an abrupt whole-signal attenuation; sustained high peaks are handled with smoothed detection and gain movement.
 
@@ -20,6 +20,14 @@ Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 
 ---
 
 ## English
+
+## What's new in v1.7.1
+
+- Restricts global Bass / Treble additive boosts to Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost only.
+- Adaptive Standard, Adaptive Bass Emphasis, Adaptive Treble Emphasis, Adaptive Hall, Adaptive Arena, Adaptive Dome, Adaptive Open Air, and Adaptive Headphone Natural Imaging retain automatic correction without global additive boost.
+- Persists the preset opt-in marker in DSP preset version 12 and user-preset format SRP7; A/B comparison and user-preset backup / restore preserve it.
+- Continues reading DSP preset versions 1–11 and SRP1–SRP6; legacy formats default the opt-in marker to OFF.
+- Formalizes the preset-scope correction validated in v1.7.1-dev.1; the existing adaptive analysis, correction targets, gain movement, and unrelated DSP processing remain unchanged.
 
 ## What's new in v1.7.0
 
@@ -405,10 +413,11 @@ A simple starting setup is:
 - Visual Studio 2022 for source builds
 - foobar2000 SDK 2025-03-07
 - C++17
-- DSP write format: **preset_version 11**
-- User-preset write format: **SRP6**
-- Reads SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6
-- Reads DSP preset versions 1–11
+- v1.7.1 DSP write format: **preset_version 12**
+- v1.7.1 user-preset write format: **SRP7**
+- Reads SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6 / SRP7
+- Reads DSP preset versions 1–12
+- SRP1–SRP6 and DSP preset versions 1–11 load with the new Adaptive Boost opt-in OFF
 - Older presets without Reverb load with **Reverb = 0**; without Crossfeed, **Crossfeed = 0 (OFF)**
 - Older `.srpbackup` files remain restorable
 - `.srpbackup` outer header remains `SONIC_REFINER_PRESET_BACKUP_V1`
@@ -421,6 +430,14 @@ Copyright (c) 2026 Maximum
 ---
 
 # 日本語
+
+## v1.7.1 の変更
+
+- 共通の低域／高域ブーストを「Adaptive Bass Boost」「Adaptive Treble Boost」「Adaptive Bass & Treble Boost」の3種類だけに適用するよう変更。
+- Adaptive Standard、Adaptive Bass Emphasis、Adaptive Treble Emphasis、Adaptive Hall、Adaptive Arena、Adaptive Dome、Adaptive Open Air、Adaptive Headphone Natural Imagingは、従来の自動補正のみとし、共通の追加ブーストは適用しません。
+- プリセットごとの適用可否をDSP preset version 12／任意プリセット形式SRP7へ保存し、A/B比較と`.srpbackup`のバックアップ／復元にも対応。
+- DSP preset version 1～11、SRP1～SRP6は引き続き読み込み可能。旧形式では新しい追加ブースト許可フラグをOFFとして読み込みます。
+- v1.7.1-dev.1で検証済みのプリセット適用範囲修正を正式化。既存の適応型解析、補正目標、ゲイン変化速度、その他のDSP処理は変更していません。
 
 ## v1.7.0 の追加・変更
 
@@ -484,7 +501,7 @@ Copyright (c) 2026 Maximum
 
 **Sonic Refiner** は、foobar2000 2.x（Windows x64）向けのリアルタイム音色・音場補正DSPです。
 
-> 正式安定版：**v1.6.0** — Auto Low / Auto Highの起動時補正と通常再生中の補正目標を安定化し、設定画面とプリセットマネージャーのバージョン表示も統一した版です。
+> 正式安定版：**v1.7.1** — 共通のAdaptive Tone Balance Bass／Treble上乗せ量を、専用のAdaptive Boostプリセット3種類だけに適用するよう修正した版です。
 
 > v0.8.4では自動ヘッドルーム保護を改善し、一瞬のピークで全体音量を急減衰させず、持続的な高ピークだけを平滑化して保護します。
 
@@ -794,10 +811,11 @@ Sonic Refinerで作った音色・音場・Reverbをなるべくそのまま生�
 - ソースビルド：Visual Studio 2022
 - foobar2000 SDK 2025-03-07
 - C++17
-- DSP書込形式：**preset_version 11**
-- 任意プリセット書込形式：**SRP6**
-- SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6を読込可能
-- DSP preset version 1～11を読込可能
+- v1.7.1のDSP書込形式：**preset_version 12**
+- v1.7.1の任意プリセット書込形式：**SRP7**
+- SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6 / SRP7を読込可能
+- DSP preset version 1～12を読込可能
+- SRP1～SRP6とDSP preset version 1～11は、新しいAdaptive Boost許可フラグをOFFとして読み込み
 - 旧形式でReverb項目がない場合は **Reverb = 0**、Crossfeed項目がない場合は **Crossfeed = 0（OFF）**
 - 旧`.srpbackup`も復元可能
 - `.srpbackup`外側ヘッダーは `SONIC_REFINER_PRESET_BACKUP_V1` のまま

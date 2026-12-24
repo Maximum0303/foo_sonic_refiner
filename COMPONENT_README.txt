@@ -1,10 +1,20 @@
-Sonic Refiner v1.7.0 (formal release)
+Sonic Refiner v1.7.1
 Adaptive Audio Enhancement DSP for foobar2000
 
 ============================================================
 ENGLISH
 ============================================================
-FORMAL RELEASE v1.7.0
+v1.7.1 — PRESET-SCOPED ADAPTIVE BOOST
+- Restricts global Bass / Treble additive boosts to the three dedicated Adaptive Boost presets only: Adaptive Bass Boost, Adaptive Treble Boost, and Adaptive Bass & Treble Boost.
+- Ordinary adaptive presets retain their existing Auto Low / Auto High automatic correction without the extra global additive boost.
+- Adds a persisted per-preset opt-in marker using DSP preset version 12 and user-preset format SRP7.
+- Continues reading DSP preset versions 1-11 and SRP1-SRP6; older formats load with the opt-in marker OFF.
+- Preserves the marker through A/B comparison and user-preset backup / restore. The .srpbackup outer header remains SONIC_REFINER_PRESET_BACKUP_V1.
+- Existing adaptive analysis, correction targets, Depth / Clarity limits, +15.0 dB combined ceiling, Master Strength, and gain movement are unchanged.
+- The formal v1.7.1 package retains the DSP implementation validated in v1.7.1-dev.1; no additional DSP changes were made during release packaging.
+
+PREVIOUS FORMAL RELEASE
+v1.7.0
 - Adds independent global Adaptive Tone Balance Bass and Treble boost amounts.
 - Each amount is adjustable from 0.0 to +6.0 dB in 0.1 dB steps; default +2.0 dB.
 - Each additive amount is always applied while Adaptive Tone Balance and the corresponding Depth / Clarity band are enabled, even when analysis does not need correction. A band with a 0 limit remains disabled.
@@ -354,6 +364,15 @@ Copyright (c) 2026 Maximum
 ============================================================
 日本語
 
+## v1.7.1 適応型ブーストの適用範囲修正
+
+- 共通の低域／高域上乗せ量を、専用の「Adaptive Bass Boost」「Adaptive Treble Boost」「Adaptive Bass & Treble Boost」の3種類だけに適用。
+- それ以外の適応型プリセットは、共通の追加ブーストを加えず、従来のAuto Low／Auto High自動補正のみを行います。
+- プリセットごとの許可フラグをDSP preset version 12／任意プリセット形式SRP7に保存。
+- DSP preset version 1～11、SRP1～SRP6は引き続き読み込み可能。旧形式では新しい許可フラグをOFFとして読み込みます。
+- A/B比較と`.srpbackup`のバックアップ／復元でも許可フラグを保持。外側ヘッダーは従来どおりです。
+- 既存の適応型解析、補正目標、Depth／Clarity上限、合計+15.0 dB上限、Master Strength、ゲイン変化速度は変更していません。
+
 ## v1.7.0 正式版
 
 - 適応型音色補正の低域・高域に、独立した共通上乗せ量を追加（各0.0～+6.0 dB、0.1 dB刻み、初期値+2.0 dB）。
@@ -663,16 +682,16 @@ Sonic Refinerで作った音色・音場・Reverbをなるべくそのまま生�
 特に3バンド・アダプティブはlow / mid / highを独立制御するため、
 Sonic RefinerのDepth / Clarity / ATBとの役割重複に注意してください。
 
-プリセット互換性
-- DSP書込形式：preset_version 11
-- 任意プリセット書込形式：SRP6
-- SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6を読込可能
-- DSP preset version 1～11を読込可能
+プリセット互換性（v1.7.1）
+- DSP書込形式：preset_version 12
+- 任意プリセット書込形式：SRP7
+- SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6 / SRP7を読込可能
+- DSP preset version 1～12を読込可能
+- SRP1～SRP6とDSP preset version 1～11は新しいAdaptive Boost許可フラグをOFFとして読み込み
 - 旧形式のCrossfeedは0（OFF）
 - Reverb項目を持たない旧プリセットはReverb = 0
 - 旧.srpbackupも復元可能
-- .srpbackup外側ヘッダー：
-  SONIC_REFINER_PRESET_BACKUP_V1
+- .srpbackup外側ヘッダーは引き続きSONIC_REFINER_PRESET_BACKUP_V1
 
 インストール
 1. この正式ソースから生成したfoo_sonic_refiner_v1.6.0.fb2k-componentをインストールします。

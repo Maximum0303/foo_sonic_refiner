@@ -29,14 +29,14 @@ These are focused source-level logic tests only. They do not replace the
 Windows Release / x64 foobar2000 component build or real-machine audio tests.
 
 
-## Adaptive additive boost
+## Preset-scoped adaptive additive boost
 
-`adaptive_boost_gain_test.cpp` validates the independent global additive boost
-stage: the configured amount remains active when the adaptive analysis target
-is 0 dB, a band with a zero Depth / Clarity limit remains disabled, the amount
-is added after the normal adaptive limit, the combined value respects the
-+15.0 dB absolute ceiling, Master Strength scales the final value, and inputs
-are defensively clamped.
+`adaptive_boost_gain_test.cpp` validates preset-scoped global additive boost:
+only the three dedicated Adaptive Boost presets can use the configured amount;
+ordinary adaptive presets retain their normal automatic correction without
+additive boost. It also checks zero-target behavior, zero band limits, normal
+band limits, the combined +15.0 dB ceiling, Master Strength, and defensive
+clamping.
 
 ```text
 g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/adaptive_boost_gain_test.cpp -o adaptive_boost_gain_test
