@@ -1,7 +1,8 @@
-> **Latest stable release: Sonic Refiner v1.7.1.**
-> v1.7.1 restricts the global Adaptive Tone Balance Bass / Treble additive boosts to the three dedicated Adaptive Boost presets only. Other adaptive presets retain their existing automatic correction without the extra global boost.
-> The per-preset opt-in marker is stored in DSP preset version 12 and user-preset format SRP7. DSP preset versions 1–11 and SRP1–SRP6 remain readable; older formats load with the new opt-in disabled.
-> v1.7.0 introduced the global boost settings and three dedicated adaptive boost presets. v1.6.0 introduced staged Auto Low / Auto High startup correction and target stabilization. v1.3.0 introduced Crossfeed.
+> **Latest published release: Sonic Refiner v1.7.1.**
+> **Current release candidate source: v1.7.2 (not yet published).**
+> v1.7.2 fixes the dedicated Adaptive Boost presets so Auto Low and Auto High both remain available, while the additional Bass and Treble amounts are gated independently.
+> The release candidate writes DSP preset version 13 and user-preset format SRP8; it reads the older formats and migrates the v1.7.1 shared marker.
+> v1.7.1 remains the latest published release until the v1.7.2 component is rebuilt and released. v1.7.0 introduced the global boost settings and three dedicated adaptive boost presets. v1.6.0 introduced staged Auto Low / Auto High startup correction and target stabilization.
 
 # Sonic Refiner
 
@@ -9,7 +10,7 @@
 
 Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 2.x on Windows x64.
 
-> **v1.7.1** limits the global Adaptive Tone Balance Bass / Treble additive boost to the three dedicated Adaptive Boost presets; other adaptive presets retain automatic correction without the extra boost.
+> **Release candidate v1.7.2** separates the automatic Auto Low / Auto High correction bands from the independent Bass / Treble additive-boost permissions in the three dedicated Adaptive Boost presets.
 
 > v0.8.4 redesigns Auto Headroom so brief transients no longer cause an abrupt whole-signal attenuation; sustained high peaks are handled with smoothed detection and gain movement.
 
@@ -20,6 +21,18 @@ Sonic Refiner is a real-time tone and soundstage enhancement DSP for foobar2000 
 ---
 
 ## English
+
+## What's new in v1.7.2
+
+- Adaptive Bass Boost keeps both Auto Low and Auto High automatic correction enabled, but allows only the additional Bass boost.
+- Adaptive Treble Boost keeps both automatic correction bands enabled, but allows only the additional Treble boost.
+- Adaptive Bass & Treble Boost keeps both automatic correction bands and both additive boosts enabled.
+- The three dedicated presets use Depth 100 / Clarity 100; independent flags control only the additional global amounts.
+- Updates DSP preset writing to version 13 and user-preset writing to SRP8; continues reading DSP versions 1–13 and SRP1–SRP8.
+- Migrates the v1.7.1 shared marker while preserving the old intended additive scope. Exact legacy built-ins restore both automatic bands; customized presets retain their old zero-band behavior.
+- Preserves A/B, user-preset save/load, `.srpbackup` backup / restore, and the V1 outer header.
+- Does not intentionally change global amount values, adaptive analysis, correction targets, Master Strength, the +15.0 dB ceiling, gain movement, or unrelated DSP behavior.
+- The v1.7.2-dev.1 implementation passed source-level tests, package integrity checks, and user-confirmed foobar2000 playback checks for all three dedicated Adaptive Boost presets. The final v1.7.2 version-identity rebuild is the remaining release step.
 
 ## What's new in v1.7.1
 
@@ -413,11 +426,12 @@ A simple starting setup is:
 - Visual Studio 2022 for source builds
 - foobar2000 SDK 2025-03-07
 - C++17
-- v1.7.1 DSP write format: **preset_version 12**
-- v1.7.1 user-preset write format: **SRP7**
-- Reads SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6 / SRP7
-- Reads DSP preset versions 1–12
-- SRP1–SRP6 and DSP preset versions 1–11 load with the new Adaptive Boost opt-in OFF
+- v1.7.2 DSP write format: **preset_version 13** (two independent additive-boost flags)
+- v1.7.2 user-preset write format: **SRP8**
+- Reads SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6 / SRP7 / SRP8
+- Reads DSP preset versions 1–13
+- DSP versions 1–11 and SRP1–SRP6 default both additive permissions to OFF
+- v1.7.1 DSP v12 / SRP7 shared marker is migrated per band; exact old built-ins restore Depth 100 / Clarity 100
 - Older presets without Reverb load with **Reverb = 0**; without Crossfeed, **Crossfeed = 0 (OFF)**
 - Older `.srpbackup` files remain restorable
 - `.srpbackup` outer header remains `SONIC_REFINER_PRESET_BACKUP_V1`
@@ -430,6 +444,18 @@ Copyright (c) 2026 Maximum
 ---
 
 # 日本語
+
+## v1.7.2 の変更
+
+- ベースブーストではAuto Low／Auto Highの両方を有効にし、追加Bassだけを適用。
+- トレブルブーストでもAuto Low／Auto Highの両方を有効にし、追加Trebleだけを適用。
+- ベース＆トレブルブーストでは両方の自動補正と両方の追加ブーストを有効化。
+- 専用3プリセットのDepth／Clarityを両方100にし、追加ブーストの許可フラグだけを独立化。
+- DSP preset version 13／任意プリセット形式SRP8で保存。旧DSP v1～13／SRP1～SRP8も読み込み可能。
+- v1.7.1の共通フラグを帯域別に移行。旧内蔵プリセットの完全一致データは両方の自動補正を復元し、追加ブーストの範囲は元の意図を維持。
+- A/B比較、任意プリセット、`.srpbackup`の保存・復元に対応。外側ヘッダーは従来どおり。
+- 共通ブースト量、適応型解析、補正目標、Master Strength、合計+15.0 dB上限、ゲイン変化速度、その他のDSP処理は意図的に変更しません。
+- v1.7.2-dev.1の実装はソーステスト、パッケージ整合性検査、専用3プリセットのfoobar2000実機再生確認を完了。正式版のバージョン表記での最終ビルドが残っています。
 
 ## v1.7.1 の変更
 
@@ -811,11 +837,12 @@ Sonic Refinerで作った音色・音場・Reverbをなるべくそのまま生�
 - ソースビルド：Visual Studio 2022
 - foobar2000 SDK 2025-03-07
 - C++17
-- v1.7.1のDSP書込形式：**preset_version 12**
-- v1.7.1の任意プリセット書込形式：**SRP7**
-- SRP1 / SRP2 / SRP3 / SRP4 / SRP5 / SRP6 / SRP7を読込可能
-- DSP preset version 1～12を読込可能
-- SRP1～SRP6とDSP preset version 1～11は、新しいAdaptive Boost許可フラグをOFFとして読み込み
+- v1.7.2のDSP書込形式：**preset_version 13**（低域・高域の許可フラグを個別保存）
+- v1.7.2の任意プリセット書込形式：**SRP8**
+- SRP1～SRP8を読込可能
+- DSP preset version 1～13を読込可能
+- DSP v1～11／SRP1～SRP6は低域・高域の追加許可を両方OFFとして読み込み
+- v1.7.1のDSP v12／SRP7共通フラグは帯域別に移行。旧内蔵プリセット完全一致データはDepth／Clarityを両方100に復元
 - 旧形式でReverb項目がない場合は **Reverb = 0**、Crossfeed項目がない場合は **Crossfeed = 0（OFF）**
 - 旧`.srpbackup`も復元可能
 - `.srpbackup`外側ヘッダーは `SONIC_REFINER_PRESET_BACKUP_V1` のまま

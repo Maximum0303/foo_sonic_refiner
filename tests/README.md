@@ -29,14 +29,15 @@ These are focused source-level logic tests only. They do not replace the
 Windows Release / x64 foobar2000 component build or real-machine audio tests.
 
 
-## Preset-scoped adaptive additive boost
+## Independent preset-scoped adaptive additive boosts
 
-`adaptive_boost_gain_test.cpp` validates preset-scoped global additive boost:
-only the three dedicated Adaptive Boost presets can use the configured amount;
-ordinary adaptive presets retain their normal automatic correction without
-additive boost. It also checks zero-target behavior, zero band limits, normal
-band limits, the combined +15.0 dB ceiling, Master Strength, and defensive
-clamping.
+`adaptive_boost_gain_test.cpp` validates independent Bass / Treble additive
+permissions for the three dedicated Adaptive Boost presets. It also checks
+zero-target behavior, zero band limits, normal band limits, the combined
++15.0 dB ceiling, Master Strength, defensive clamping, and migration of the
+legacy v1.7.1 shared marker. Exact legacy built-in signatures restore both
+Auto Low / Auto High bands while retaining the intended independent additive
+permissions; customized legacy presets keep their previous zero-band behavior.
 
 ```text
 g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/adaptive_boost_gain_test.cpp -o adaptive_boost_gain_test

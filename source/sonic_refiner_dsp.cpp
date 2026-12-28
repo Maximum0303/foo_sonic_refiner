@@ -1368,7 +1368,10 @@ public:
         sample_rate_ = sample_rate;
         analysis_channels_ = (std::min)(channels, 2u);
         active_mode_ = settings.adaptive_tone_balance;
-        adaptive_boost_preset_ = settings.adaptive_boost_preset;
+        adaptive_bass_boost_enabled_ =
+            settings.adaptive_bass_boost_enabled;
+        adaptive_treble_boost_enabled_ =
+            settings.adaptive_treble_boost_enabled;
         playback_discontinuity_generation_ =
             g_adaptive_playback_discontinuity_generation.load(
                 std::memory_order_acquire
@@ -2177,8 +2180,8 @@ private:
         return sonic_refiner::detail::adaptive_boost_gain_db(
             required_depth_db_,
             depth_limit_db_,
-            sonic_refiner::detail::adaptive_boost_amount_for_preset(
-                adaptive_boost_preset_,
+            sonic_refiner::detail::adaptive_boost_amount_for_band(
+                adaptive_bass_boost_enabled_,
                 g_adaptive_bass_boost_tenths_db.load(
                     std::memory_order_relaxed
                 )
@@ -2196,8 +2199,8 @@ private:
         return sonic_refiner::detail::adaptive_boost_gain_db(
             required_clarity_db_,
             clarity_limit_db_,
-            sonic_refiner::detail::adaptive_boost_amount_for_preset(
-                adaptive_boost_preset_,
+            sonic_refiner::detail::adaptive_boost_amount_for_band(
+                adaptive_treble_boost_enabled_,
                 g_adaptive_treble_boost_tenths_db.load(
                     std::memory_order_relaxed
                 )
@@ -2288,7 +2291,8 @@ private:
     double sample_rate_ = 0.0;
     unsigned analysis_channels_ = 0;
     bool active_mode_ = false;
-    bool adaptive_boost_preset_ = false;
+    bool adaptive_bass_boost_enabled_ = false;
+    bool adaptive_treble_boost_enabled_ = false;
     bool high_enabled_ = false;
     bool warm_started_ = false;
     bool analysis_pending_after_discontinuity_ = false;
@@ -5343,8 +5347,9 @@ struct ab_comparison_value {
     float reverb = 0.0f;
     float master_strength = 100.0f;
     bool adaptive_tone_balance = false;
-    bool adaptive_boost_preset = false;
     float crossfeed = 0.0f;
+    bool adaptive_bass_boost_enabled = false;
+    bool adaptive_treble_boost_enabled = false;
 };
 
 struct ab_comparison_slot {
@@ -5366,8 +5371,9 @@ ab_comparison_value capture_ab_comparison_value(
         settings.reverb,
         settings.master_strength,
         settings.adaptive_tone_balance,
-        settings.adaptive_boost_preset,
-        settings.crossfeed
+        settings.crossfeed,
+        settings.adaptive_bass_boost_enabled,
+        settings.adaptive_treble_boost_enabled
     };
 }
 
@@ -5383,9 +5389,11 @@ void apply_ab_comparison_value(
     settings.master_strength = value.master_strength;
     settings.adaptive_tone_balance =
         value.adaptive_tone_balance;
-    settings.adaptive_boost_preset =
-        value.adaptive_boost_preset;
     settings.crossfeed = value.crossfeed;
+    settings.adaptive_bass_boost_enabled =
+        value.adaptive_bass_boost_enabled;
+    settings.adaptive_treble_boost_enabled =
+        value.adaptive_treble_boost_enabled;
     settings = sonic_refiner::sanitize(settings);
 }
 
@@ -5415,9 +5423,9 @@ const built_in_preset g_built_in_presets[] = {
     { L"適応型ドーム", L"Adaptive Dome", { 100.0f, 100.0f, 85.0f, 75.0f, 85.0f, 100.0f, 0.0f, true, true, true, true } },
     { L"適応型野外", L"Adaptive Open Air", { 100.0f, 100.0f, 75.0f, 20.0f, 10.0f, 100.0f, 0.0f, true, true, true, true } },
     { L"適応型ヘッドホン自然定位", L"Adaptive Headphone Natural Imaging", { 100.0f, 100.0f, 0.0f, 20.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 50.0f } },
-    { L"ベースブースト", L"Adaptive Bass Boost", { 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 0.0f, true } },
-    { L"トレブルブースト", L"Adaptive Treble Boost", { 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 0.0f, true } },
-    { L"ベース＆トレブルブースト", L"Adaptive Bass & Treble Boost", { 100.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 0.0f, true } },
+    { L"ベースブースト", L"Adaptive Bass Boost", { 100.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 0.0f, true, false } },
+    { L"トレブルブースト", L"Adaptive Treble Boost", { 100.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 0.0f, false, true } },
+    { L"ベース＆トレブルブースト", L"Adaptive Bass & Treble Boost", { 100.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, true, true, true, true, 0.0f, true, true } },
 };
 const wchar_t* built_in_preset_name(
     const built_in_preset& preset,
@@ -5455,7 +5463,10 @@ bool built_in_preset_settings_match(
         left.level_matched_bypass == right.level_matched_bypass &&
         left.enabled == right.enabled &&
         left.adaptive_tone_balance == right.adaptive_tone_balance &&
-        left.adaptive_boost_preset == right.adaptive_boost_preset;
+        left.adaptive_bass_boost_enabled ==
+            right.adaptive_bass_boost_enabled &&
+        left.adaptive_treble_boost_enabled ==
+            right.adaptive_treble_boost_enabled;
 }
 
 int find_matching_builtin_preset_index(
@@ -5604,7 +5615,7 @@ std::string serialize_user_presets(
     const std::vector<user_preset>& presets
 ) {
     std::ostringstream stream;
-    stream << "SRP7\n";
+    stream << "SRP8\n";
 
     const std::size_t count = (std::min)(
         presets.size(),
@@ -5647,7 +5658,9 @@ std::string serialize_user_presets(
             << '\t'
             << static_cast<int>(std::lround(value.crossfeed))
             << '\t'
-            << (value.adaptive_boost_preset ? 1 : 0)
+            << (value.adaptive_bass_boost_enabled ? 1 : 0)
+            << '\t'
+            << (value.adaptive_treble_boost_enabled ? 1 : 0)
             << '\n';
     }
 
@@ -5679,6 +5692,7 @@ bool parse_user_presets(
     const bool srp5_format = line == "SRP5";
     const bool srp6_format = line == "SRP6";
     const bool srp7_format = line == "SRP7";
+    const bool srp8_format = line == "SRP8";
 
     if (!srp1_format &&
         !srp2_format &&
@@ -5686,7 +5700,8 @@ bool parse_user_presets(
         !srp4_format &&
         !srp5_format &&
         !srp6_format &&
-        !srp7_format) {
+        !srp7_format &&
+        !srp8_format) {
         return false;
     }
 
@@ -5706,6 +5721,7 @@ bool parse_user_presets(
         const std::vector<std::string> fields =
             split_tab_fields(line);
         const std::size_t expected_fields =
+            srp8_format ? 15 :
             srp7_format ? 14 :
             srp6_format ? 13 :
             srp5_format ? 12 :
@@ -5741,7 +5757,9 @@ bool parse_user_presets(
         int level_match = 0;
         int enabled = 0;
         int adaptive_tone_balance = 0;
-        int adaptive_boost_preset = 0;
+        int legacy_adaptive_boost_preset = 0;
+        int adaptive_bass_boost_enabled = 0;
+        int adaptive_treble_boost_enabled = 0;
 
         bool parsed =
             parse_integer(fields[1], depth) &&
@@ -5749,7 +5767,7 @@ bool parse_user_presets(
             parse_integer(fields[3], width) &&
             parse_integer(fields[4], ambience);
 
-        if (srp7_format || srp6_format || srp5_format) {
+        if (srp8_format || srp7_format || srp6_format || srp5_format) {
             parsed = parsed &&
                 parse_integer(fields[5], reverb) &&
                 parse_integer(fields[6], master_strength) &&
@@ -5761,10 +5779,24 @@ bool parse_user_presets(
                     fields[11],
                     adaptive_tone_balance
                 ) &&
-                (!(srp6_format || srp7_format) ||
+                (!(srp6_format || srp7_format || srp8_format) ||
                     parse_integer(fields[12], crossfeed)) &&
                 (!srp7_format ||
-                    parse_integer(fields[13], adaptive_boost_preset));
+                    parse_integer(
+                        fields[13],
+                        legacy_adaptive_boost_preset
+                    )) &&
+                (!srp8_format ||
+                    (
+                        parse_integer(
+                            fields[13],
+                            adaptive_bass_boost_enabled
+                        ) &&
+                        parse_integer(
+                            fields[14],
+                            adaptive_treble_boost_enabled
+                        )
+                    ));
         } else if (srp4_format) {
             parsed = parsed &&
                 parse_integer(fields[5], master_strength) &&
@@ -5802,9 +5834,9 @@ bool parse_user_presets(
             clarity >= 0 && clarity <= 100 &&
             width >= 0 && width <= 100 &&
             ambience >= 0 && ambience <= 100 &&
-            (!(srp5_format || srp6_format || srp7_format) || (reverb >= 0 && reverb <= 100)) &&
-            (!(srp6_format || srp7_format) || (crossfeed >= 0 && crossfeed <= 100)) &&
-            (!(srp3_format || srp4_format || srp5_format || srp6_format || srp7_format) ||
+            (!(srp5_format || srp6_format || srp7_format || srp8_format) || (reverb >= 0 && reverb <= 100)) &&
+            (!(srp6_format || srp7_format || srp8_format) || (crossfeed >= 0 && crossfeed <= 100)) &&
+            (!(srp3_format || srp4_format || srp5_format || srp6_format || srp7_format || srp8_format) ||
                 (master_strength >= 0 &&
                  master_strength <= 100)) &&
             (srp1_format ||
@@ -5813,10 +5845,15 @@ bool parse_user_presets(
             is_boolean_integer(auto_headroom) &&
             is_boolean_integer(level_match) &&
             is_boolean_integer(enabled) &&
-            (!(srp4_format || srp5_format || srp6_format || srp7_format) ||
+            (!(srp4_format || srp5_format || srp6_format || srp7_format || srp8_format) ||
                 is_boolean_integer(adaptive_tone_balance)) &&
             (!srp7_format ||
-                is_boolean_integer(adaptive_boost_preset));
+                is_boolean_integer(legacy_adaptive_boost_preset)) &&
+            (!srp8_format ||
+                (
+                    is_boolean_integer(adaptive_bass_boost_enabled) &&
+                    is_boolean_integer(adaptive_treble_boost_enabled)
+                ));
 
         if (!values_valid) {
             if (strict) {
@@ -5829,17 +5866,46 @@ bool parse_user_presets(
         preset.value.clarity = static_cast<float>(clarity);
         preset.value.width = static_cast<float>(width);
         preset.value.ambience = static_cast<float>(ambience);
-        preset.value.reverb = (srp5_format || srp6_format || srp7_format)
+        preset.value.reverb = (srp5_format || srp6_format || srp7_format || srp8_format)
             ? static_cast<float>(reverb)
             : 0.0f;
-        preset.value.crossfeed = (srp6_format || srp7_format)
+        preset.value.crossfeed = (srp6_format || srp7_format || srp8_format)
             ? static_cast<float>(crossfeed)
             : 0.0f;
-        preset.value.adaptive_boost_preset =
-            srp7_format && adaptive_boost_preset != 0;
+        if (srp8_format) {
+            preset.value.adaptive_bass_boost_enabled =
+                adaptive_bass_boost_enabled != 0;
+            preset.value.adaptive_treble_boost_enabled =
+                adaptive_treble_boost_enabled != 0;
+        } else if (srp7_format) {
+            const auto migration =
+                sonic_refiner::detail::migrate_legacy_adaptive_boost(
+                    legacy_adaptive_boost_preset != 0,
+                    preset.value.depth,
+                    preset.value.clarity,
+                    preset.value.width,
+                    preset.value.ambience,
+                    preset.value.reverb,
+                    static_cast<double>(master_strength),
+                    static_cast<double>(output_gain_steps) * 0.5,
+                    auto_headroom != 0,
+                    level_match != 0,
+                    enabled != 0,
+                    adaptive_tone_balance != 0,
+                    preset.value.crossfeed
+                );
+            preset.value.adaptive_bass_boost_enabled =
+                migration.bass_boost_enabled;
+            preset.value.adaptive_treble_boost_enabled =
+                migration.treble_boost_enabled;
+            if (migration.restore_both_auto_bands) {
+                preset.value.depth = 100.0f;
+                preset.value.clarity = 100.0f;
+            }
+        }
         preset.value.master_strength =
             (srp3_format || srp4_format || srp5_format ||
-             srp6_format || srp7_format)
+             srp6_format || srp7_format || srp8_format)
                 ? static_cast<float>(master_strength)
                 : 100.0f;
         preset.value.output_gain_db = srp1_format
@@ -5849,7 +5915,7 @@ bool parse_user_presets(
         preset.value.level_matched_bypass = level_match != 0;
         preset.value.enabled = enabled != 0;
         preset.value.adaptive_tone_balance =
-            (srp4_format || srp5_format || srp6_format || srp7_format) &&
+            (srp4_format || srp5_format || srp6_format || srp7_format || srp8_format) &&
             adaptive_tone_balance != 0;
         preset.value = sonic_refiner::sanitize(preset.value);
 
@@ -7830,7 +7896,7 @@ private:
     void apply_language() {
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - Preset Manager - 1.7.1"
+            L"Sonic Refiner - Preset Manager - 1.7.2"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -10357,7 +10423,7 @@ private:
 
         ::SetWindowTextW(
             m_hWnd,
-            L"Sonic Refiner - 1.7.1"
+            L"Sonic Refiner - 1.7.2"
         );
         ::SetDlgItemTextW(
             m_hWnd,
@@ -10509,8 +10575,8 @@ private:
             IDC_ADAPTIVE_BOOST_DESCRIPTION,
             localized(
                 language_,
-                L"適応型ブースト専用プリセット選択時のみ加算：0.0～+6.0 dB / 上限+15.0 dB",
-                L"Added only when an Adaptive Boost preset is selected: 0.0 to +6.0 dB / +15.0 dB max"
+                L"専用プリセットで対応する帯域のみ追加：0.0～+6.0 dB / 合計上限+15.0 dB",
+                L"Each amount is added only by its matching Adaptive Boost preset: 0.0 to +6.0 dB / +15.0 dB max"
             )
         );
         ::SetDlgItemTextW(

@@ -1,3 +1,17 @@
+## v1.7.2 (release candidate; 2026-12-28)
+
+- Fixes Adaptive Bass Boost and Adaptive Treble Boost so both Auto Low and Auto High automatic correction bands remain enabled.
+- Separates the additional global Bass and Treble boost permissions: Bass Boost enables Bass only, Treble Boost enables Treble only, and Bass & Treble Boost enables both.
+- Sets Depth 100 / Clarity 100 in all three dedicated presets; independent flags gate only the additional global amounts.
+- Writes DSP preset version 13 and user-preset format SRP8; continues reading DSP versions 1–13 and SRP1–SRP8.
+- Migrates v1.7.1 DSP v12 / SRP7 shared markers. Exact old built-in signatures restore both automatic bands and preserve their intended additive scope; customized legacy presets retain their configured band values.
+- Preserves A/B comparison, user-preset save/load, `.srpbackup` backup / restore, and the `SONIC_REFINER_PRESET_BACKUP_V1` outer header.
+- Keeps global Bass / Treble amounts, adaptive analysis, correction targets, Master Strength, the +15.0 dB ceiling, gain movement, and unrelated DSP behavior unchanged.
+- All three standalone C++ tests pass. The dev.1 package hash and archive integrity were verified, and the user confirmed the three dedicated presets work as intended in foobar2000 playback.
+- Final v1.7.2 Release / x64 package rebuild and SHA-256 verification are the remaining steps before publication.
+
+---
+
 ## v1.7.1
 
 - Fixes the v1.7.0 behavior where global Adaptive Tone Balance Bass / Treble additive amounts were applied to every adaptive preset.

@@ -1,29 +1,38 @@
-Sonic Refiner v1.7.1 — Formal Release Source / 正式版ソース
+Sonic Refiner v1.7.2 — Release Candidate Source
 
 ENGLISH
 
-This is the formal source package for the v1.7.1 correction to
-Sonic Refiner v1.7.0. The global Bass / Treble amount settings remain
-independent, but only the three dedicated Adaptive Boost presets may use them.
+This source package contains the v1.7.2 Adaptive Boost preset fix, based on the
+published v1.7.1 source. The implementation was first validated as v1.7.2-dev.1.
+The final version identity is v1.7.2; this package has not been published yet.
 
-Preset-scoped adaptive additive boost:
-- Bass and Treble are independently adjustable from 0.0 to +6.0 dB in 0.1 dB steps.
-- Both default to +2.0 dB.
-- The amounts are applied only with Adaptive Bass Boost, Adaptive Treble Boost,
-  or Adaptive Bass & Treble Boost selected.
-- Adaptive Standard, Adaptive Bass Emphasis, Adaptive Treble Emphasis,
-  Adaptive Hall, Adaptive Arena, Adaptive Dome, Adaptive Open Air, and
-  Adaptive Headphone Natural Imaging keep automatic correction without the
-  extra global additive boost.
-- A zero Depth / Clarity band remains disabled; the combined gain ceiling and
-  Master Strength behavior are unchanged.
-- The global amounts persist independently of DSP presets and across restarts.
+Behavior:
+- Adaptive Bass Boost keeps both Auto Low and Auto High automatic correction
+  enabled, but permits only the additional Bass boost.
+- Adaptive Treble Boost keeps both automatic correction bands enabled, but
+  permits only the additional Treble boost.
+- Adaptive Bass & Treble Boost keeps both automatic correction bands enabled
+  and permits both additional boosts.
+- Other adaptive presets retain their existing Depth / Clarity settings and do
+  not receive either global additive boost.
+- Global Bass / Treble amounts, adaptive analysis, correction targets, Master
+  Strength, the +15.0 dB combined ceiling, gain movement, and unrelated DSP
+  behavior are unchanged by design.
 
 Compatibility:
-- DSP preset version 12 appends the preset opt-in marker; versions 1–11 remain readable.
-- User-preset format SRP7 appends the marker; SRP1–SRP6 remain readable.
-- The `.srpbackup` outer header remains `SONIC_REFINER_PRESET_BACKUP_V1`.
-- Older formats load with the new opt-in marker OFF.
+- DSP preset version 13 writes two independent additive-boost flags.
+- DSP preset versions 1–13 remain readable.
+- User-preset format SRP8 writes the two independent flags; SRP1–SRP8 remain
+  readable.
+- DSP v12 / SRP7 shared markers from v1.7.1 are migrated per band.
+- The .srpbackup outer header remains SONIC_REFINER_PRESET_BACKUP_V1.
+
+Validation already completed:
+- All three standalone C++17 test programs pass.
+- The v1.7.2-dev.1 component package passed SHA-256 and archive-integrity checks
+  and contains a Windows x64 PE DLL.
+- The user confirmed that all three dedicated Adaptive Boost presets behave as
+  intended during foobar2000 playback.
 
 Build environment:
 - Visual Studio 2022 Build Tools, MSVC v143, Windows 11 SDK
@@ -33,31 +42,39 @@ Build environment:
 
 From this folder, run build_and_package.cmd.
 Expected output:
-- dist\foo_sonic_refiner_v1.7.1.fb2k-component
+- dist\foo_sonic_refiner_v1.7.2.fb2k-component
 - dist\SHA256SUMS.txt
 
-Verify the SHA-256 with PowerShell Get-FileHash before installation.
+Verify the new package hash before installation. The published v1.7.1 release
+and its assets must remain untouched. Do not publish v1.7.2 until the final
+v1.7.2 component build and SHA-256 have been checked.
 
 ------------------------------------------------------------
 
 日本語
 
-このZIPは、Sonic Refiner v1.7.1の正式版ソースパッケージです。
-v1.7.0の共通Bass / Treble上乗せ機能を修正し、追加ブーストを専用の適応型ブースト
-プリセット3種類だけに適用します。
+このソースZIPは、公開済みv1.7.1を基にしたSonic Refiner v1.7.2のリリース候補です。
+実装はv1.7.2-dev.1として先行検証済みで、最終バージョン表記をv1.7.2に統一しています。
+このパッケージ自体はまだGitHub等で公開していません。
 
-適応型上乗せ補正：
-- 低域・高域をそれぞれ0.0～+6.0 dB、0.1 dB刻みで調整。初期値は両方+2.0 dB。
-- 「Adaptive Bass Boost」「Adaptive Treble Boost」「Adaptive Bass & Treble Boost」の選択時のみ適用。
-- Adaptive Standard、Bass Emphasis、Treble Emphasis、Hall、Arena、Dome、Open Air、
-  Headphone Natural Imagingは、共通の追加ブーストなしで従来の自動補正のみを行います。
-- Depth / Clarityが0の帯域は無効のまま。合計最大+15.0 dBとMaster Strengthの動作は変更なし。
-- 上乗せ量はDSPプリセットと独立して保存され、プリセット切替や再起動後も保持。
+動作：
+- ベースブースト：Auto Low／Auto Highの両方を有効にし、追加Bassだけを許可。
+- トレブルブースト：Auto Low／Auto Highの両方を有効にし、追加Trebleだけを許可。
+- ベース＆トレブルブースト：両方の自動補正と両方の追加ブーストを許可。
+- その他の適応型プリセットは従来のDepth／Clarity設定を維持し、共通の追加ブーストは受けません。
+- 共通Bass／Treble量、適応型解析、補正目標、Master Strength、合計+15.0 dB上限、ゲイン変化速度、その他のDSP処理は意図的に変更していません。
 
 互換性：
-- DSP preset version 12で専用プリセットの許可フラグを保存。version 1～11は読み込み可能。
-- 任意プリセットはSRP7で保存。SRP1～SRP6は読み込み可能。
-- .srpbackup外側のヘッダーはSONIC_REFINER_PRESET_BACKUP_V1のまま。旧形式の許可フラグはOFF。
+- DSP preset version 13で低域・高域の追加ブースト許可を個別に保存。
+- DSP preset version 1～13を読み込み可能。
+- 任意プリセットはSRP8で保存し、SRP1～SRP8を読み込み可能。
+- v1.7.1のDSP v12／SRP7にある共通フラグは帯域別に移行。
+- .srpbackup外側ヘッダーはSONIC_REFINER_PRESET_BACKUP_V1のまま。
+
+完了済みの検証：
+- C++17の単体テスト3本がすべて合格。
+- v1.7.2-dev.1コンポーネントのSHA-256・ZIP整合性検査に合格し、Windows x64形式を確認。
+- 専用3プリセットがfoobar2000実機再生で想定どおり動作することをユーザーが確認。
 
 ビルド環境：
 - Visual Studio 2022 Build Tools、MSVC v143、Windows 11 SDK
@@ -65,9 +82,11 @@ v1.7.0の共通Bass / Treble上乗せ機能を修正し、追加ブーストを�
 - foobar2000 SDK 2025-03-07
 - WTL：F:\foobar2000-dev\WTL\Include
 
-build_and_package.cmdを実行してください。
+このフォルダでbuild_and_package.cmdを実行してください。
 出力先：
-- dist\foo_sonic_refiner_v1.7.1.fb2k-component
+- dist\foo_sonic_refiner_v1.7.2.fb2k-component
 - dist\SHA256SUMS.txt
 
-インストール前にPowerShellのGet-FileHashでSHA-256を照合してください。
+新しいコンポーネントのSHA-256を照合してからインストールしてください。
+公開済みv1.7.1とそのリリース資産は変更しないでください。
+最終v1.7.2コンポーネントのビルドとSHA-256確認が終わるまでは公開しないでください。

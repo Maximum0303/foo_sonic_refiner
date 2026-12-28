@@ -1,29 +1,94 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 
 namespace sonic_refiner::detail {
 
-// Ordinary adaptive presets pass no additive amount. Only the three dedicated
-// Adaptive Boost presets opt into the globally configured Bass / Treble values.
-inline int adaptive_boost_amount_for_preset(
-    bool adaptive_boost_preset,
+// The additive Bass and Treble controls are independent. Each dedicated
+// Adaptive Boost preset opts into only the corresponding band(s).
+inline int adaptive_boost_amount_for_band(
+    bool band_boost_enabled,
     int configured_tenths_db
 ) noexcept {
-    if (!adaptive_boost_preset) {
+    if (!band_boost_enabled) {
         return 0;
     }
 
     return std::clamp(configured_tenths_db, 0, 60);
 }
 
-// Applies the user-configured additive boost for an opted-in Adaptive Boost
-// preset whenever Adaptive Tone Balance and the corresponding Depth/Clarity
-// band are enabled, even when analysis currently requests no correction. A zero
-// band limit intentionally keeps that band disabled. The regular correction is first
-// limited by the Depth/Clarity setting, then the additive amount is applied;
-// the combined result is constrained by
-// the existing absolute ceiling. Master Strength scales the final gain.
+struct legacy_adaptive_boost_migration {
+    bool bass_boost_enabled = false;
+    bool treble_boost_enabled = false;
+    bool restore_both_auto_bands = false;
+};
+
+// v1.7.1 stored one shared opt-in marker. For ordinary custom presets, retain
+// the old effective behavior by deriving permission from each band's
+// configured Depth / Clarity value. The three exact built-in signatures are
+// upgraded so both Auto Low and Auto High remain enabled in v1.7.2.
+inline legacy_adaptive_boost_migration migrate_legacy_adaptive_boost(
+    bool legacy_marker,
+    double depth,
+    double clarity,
+    double width,
+    double ambience,
+    double reverb,
+    double master_strength,
+    double output_gain_db,
+    bool auto_headroom,
+    bool level_matched_bypass,
+    bool enabled,
+    bool adaptive_tone_balance,
+    double crossfeed
+) noexcept {
+    if (!legacy_marker) {
+        return {};
+    }
+
+    constexpr double tolerance = 0.001;
+    const auto same = [tolerance](double left, double right) noexcept {
+        return std::abs(left - right) <= tolerance;
+    };
+
+    const bool exact_dedicated_signature =
+        adaptive_tone_balance &&
+        auto_headroom &&
+        level_matched_bypass &&
+        enabled &&
+        same(width, 0.0) &&
+        same(ambience, 0.0) &&
+        same(reverb, 0.0) &&
+        same(master_strength, 100.0) &&
+        same(output_gain_db, 0.0) &&
+        same(crossfeed, 0.0) &&
+        (
+            (same(depth, 100.0) && same(clarity, 0.0)) ||
+            (same(depth, 0.0) && same(clarity, 100.0)) ||
+            (same(depth, 100.0) && same(clarity, 100.0))
+        );
+
+    if (exact_dedicated_signature) {
+        return {
+            same(depth, 100.0),
+            same(clarity, 100.0),
+            true
+        };
+    }
+
+    return {
+        depth > 0.0,
+        clarity > 0.0,
+        false
+    };
+}
+
+// Applies the independent additive amount while the adaptive processor and
+// corresponding Depth / Clarity band are enabled. A zero band limit keeps
+// that band disabled. The regular correction is limited first, then the
+// additive amount is applied; the combined result remains constrained by the
+// existing absolute ceiling. Master Strength scales the final gain.
 inline double adaptive_boost_gain_db(
     double required_gain_db,
     double band_limit_db,

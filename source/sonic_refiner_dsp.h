@@ -1,5 +1,7 @@
 #pragma once
 
+#include "adaptive_boost_gain.h"
+
 namespace sonic_refiner {
 
 struct settings {
@@ -15,8 +17,9 @@ struct settings {
     bool enabled = true;
     bool adaptive_tone_balance = false;
     float crossfeed = 0.0f; // 0 = bit-identical legacy DSP path
-    // Only the three dedicated Adaptive Boost presets opt into global boosts.
-    bool adaptive_boost_preset = false;
+    // Independent opt-in flags for the global Adaptive Tone Balance boosts.
+    bool adaptive_bass_boost_enabled = false;
+    bool adaptive_treble_boost_enabled = false;
 };
 
 inline constexpr GUID guid = {
@@ -24,7 +27,7 @@ inline constexpr GUID guid = {
     { 0x9e, 0x8a, 0xf8, 0x27, 0xee, 0xc2, 0x9e, 0x93 }
 };
 
-inline constexpr t_uint32 preset_version = 12;
+inline constexpr t_uint32 preset_version = 13;
 
 inline settings sanitize(settings value) {
     value.depth = std::clamp(value.depth, 0.0f, 100.0f);
@@ -73,9 +76,13 @@ inline void make_preset(const settings& value, dsp_preset& out) {
     );
     // v11: appended, so v10 field order stays identical.
     builder << safe.crossfeed;
-    // v12: append the opt-in marker for dedicated Adaptive Boost presets.
+    // v12 stored one shared marker. v13 stores independent Bass / Treble
+    // additive-boost permissions after the existing Crossfeed field.
     builder << static_cast<t_uint32>(
-        safe.adaptive_boost_preset ? 1 : 0
+        safe.adaptive_bass_boost_enabled ? 1 : 0
+    );
+    builder << static_cast<t_uint32>(
+        safe.adaptive_treble_boost_enabled ? 1 : 0
     );
     builder.finish(guid, out);
 }
@@ -220,7 +227,9 @@ inline settings parse_preset(const dsp_preset& in) {
 
         if (version >= 10 && version <= preset_version) {
             t_uint32 adaptive_tone_balance = 0;
-            t_uint32 adaptive_boost_preset = 0;
+            t_uint32 legacy_adaptive_boost_preset = 0;
+            t_uint32 adaptive_bass_boost_enabled = 0;
+            t_uint32 adaptive_treble_boost_enabled = 0;
             parser >> value.depth;
             parser >> value.clarity;
             parser >> value.width;
@@ -235,19 +244,52 @@ inline settings parse_preset(const dsp_preset& in) {
             if (version >= 11) {
                 parser >> value.crossfeed;
             }
-            if (version >= 12) {
-                parser >> adaptive_boost_preset;
-                value.adaptive_boost_preset =
-                    adaptive_boost_preset != 0;
+            if (version >= 13) {
+                parser >> adaptive_bass_boost_enabled;
+                parser >> adaptive_treble_boost_enabled;
+                value.adaptive_bass_boost_enabled =
+                    adaptive_bass_boost_enabled != 0;
+                value.adaptive_treble_boost_enabled =
+                    adaptive_treble_boost_enabled != 0;
+            } else if (version >= 12) {
+                parser >> legacy_adaptive_boost_preset;
             }
             // All v1-v10 DSP presets default Crossfeed to OFF.
-            // All v1-v11 DSP presets default Adaptive Boost opt-in to OFF.
+            // All v1-v11 DSP presets default both additive boosts to OFF.
+            // v12's shared marker is migrated band-by-band. Exact signatures
+            // of the three old built-ins restore both automatic bands.
             value.auto_headroom = auto_headroom != 0;
             value.level_matched_bypass =
                 level_matched_bypass != 0;
             value.enabled = enabled != 0;
             value.adaptive_tone_balance =
                 adaptive_tone_balance != 0;
+            if (version == 12) {
+                const auto migration =
+                    detail::migrate_legacy_adaptive_boost(
+                        legacy_adaptive_boost_preset != 0,
+                        value.depth,
+                        value.clarity,
+                        value.width,
+                        value.ambience,
+                        value.reverb,
+                        value.master_strength,
+                        value.output_gain_db,
+                        value.auto_headroom,
+                        value.level_matched_bypass,
+                        value.enabled,
+                        value.adaptive_tone_balance,
+                        value.crossfeed
+                    );
+                value.adaptive_bass_boost_enabled =
+                    migration.bass_boost_enabled;
+                value.adaptive_treble_boost_enabled =
+                    migration.treble_boost_enabled;
+                if (migration.restore_both_auto_bands) {
+                    value.depth = 100.0f;
+                    value.clarity = 100.0f;
+                }
+            }
             return sanitize(value);
         }
 
